@@ -1,0 +1,61 @@
+#! /usr/bin/env bash
+
+mkdir -p $splice_dir
+
+
+# Created list of exons from gtf
+gtf=$gtf_dir/$spec.$gen.$rel.gtf
+genes=$base_dir/$gen\_genes.bed
+exons=$splice_dir/$gen\_exons.bed
+
+if [ ! -s $exons ]
+then
+    cat $gtf \
+        | awk -v OFS="\t" '{
+            if ($3 == "gene") {
+                start = $4;
+                end   = $5
+            } else if ($3 == "exon") {
+                name = match($0, /gene_name "[[:alnum:]]+/);
+                name = substr($0, RSTART, RLENGTH);
+                id   = match($0, /gene_id "[[:alnum:]]+/);
+                id   = substr($0, RSTART, RLENGTH);
+                type = match($0, /gene_biotype \"[A-Za-z0-9_]+/); 
+                type = substr($0, RSTART, RLENGTH); 
+                print "chr"$1, $4, $5, "chr"$1":"start"-"end$7";"id"|"name, $6, $7, name, type;
+            }
+        }' \
+        | sed -r 's/gene_\w+ "//g' \
+        | awk '$8 == "protein_coding"' \
+        | bedtools sort \
+        > tmp_exons
+    
+    cat tmp_exons \
+        | bedtools merge -s -i - \
+        | awk -v OFS="\t" '{print $1, $2, $3, "name", ".", $4}' \
+        > tmp_merge
+    
+    intersectBed -wo -s -a tmp_exons -b tmp_merge \
+        | awk -v OFS="\t" '{print $1, $10, $11, $4, $5, $6, $7, $8}' \
+        | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
+        > $exons
+    
+        rm tmp_exons tmp_merge
+fi
+
+
+# Created list of introns
+introns=$splice_dir/$gen\_introns.bed
+
+if [ ! -s $introns ]
+then
+    cat $genes \
+        | sort -k1,1 -k2,2n \
+        | subtractBed -sorted -a - -b $exons -s \
+        | awk '$8 == "protein_coding"' \
+        | sort -k1,1 -k2,2n -k3,3n -u \
+        > $introns
+fi
+    
+
+

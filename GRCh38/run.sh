@@ -1,0 +1,42 @@
+#! /usr/bin/env bash
+
+#BSUB -J lists
+#BSUB -e logs/%J.err
+#BSUB -o logs/%J.out
+#BSUB -R rusage[mem=8]
+
+
+# Directories 
+org=human
+spec=Homo_sapiens
+gen=GRCh38
+rel=95
+
+ref_dir=/beevol/home/rbilab/ref
+gtf_dir=$ref_dir/annotation/$org/$gen/gtf
+list_dir=$HOME/ref/gene_lists/$gen
+src_dir=$list_dir/src
+base_dir=$list_dir/base_lists
+reg_dir=$list_dir/gene_regions
+win_dir=$list_dir/gene_windows
+splice_dir=$list_dir/splicing_lists
+chrom_sizes=$ref_dir/genome/$org/$gen/$gen.2.chrom.sizes
+
+mkdir -p $list_dir/logs
+
+
+# Functions
+source $src_dir/list_funs.sh
+
+# Create base gene lists
+source $src_dir/create_base_lists.sh
+
+# Create gene region bed files
+source $src_dir/create_gene_regions.sh
+
+# Create gene window bed files
+source $src_dir/create_gene_windows.sh
+
+# Create splicing bed files
+source $src_dir/create_splicing_lists.sh
+
