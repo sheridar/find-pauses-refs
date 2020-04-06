@@ -20,7 +20,7 @@ base_dir=$list_dir/base_lists
 reg_dir=$list_dir/gene_regions
 win_dir=$list_dir/gene_windows
 splice_dir=$list_dir/splicing_lists
-chrom_sizes=$ref_dir/genome/$org/$gen/$gen.2.chrom.sizes
+chrom_sizes=$ref_dir/genome/$org/$gen/dna/$spec.$gen.dna.primary_assembly.UCSC.fa.fai
 
 mkdir -p $list_dir/logs
 

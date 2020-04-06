@@ -38,7 +38,7 @@ then
             id   = substr($0, RSTART, RLENGTH);
             type = match($0, /gene_biotype \"[A-Za-z0-9_]+/); 
             type = substr($0, RSTART, RLENGTH); 
-            print "chr"$1, $4, $5, id"|"name, $6, $7, id, name, type;
+            print "chr"$1, $4 - 1, $5, id"|"name, $6, $7, id, name, type;
         }' \
         | sed -r 's/gene_\w+ "//g' \
         | awk -v OFS="\t" '{

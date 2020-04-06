@@ -55,9 +55,13 @@ bedtools_slop $genes_bed $chrom_sizes 0    5000 $body_5k
 # Created bed file for the region around the pAS
 pAS_5k_5k=$reg_dir/$gen\_3_-5kb_+5kb.bed
 pAS_0_5k=$reg_dir/$gen\_3_pAS_+5kb.bed
+pAS_0_500=$reg_dir/$gen\_3_pAS_+500bp.bed
+pAS_500_0=$reg_dir/$gen\_3_-500bp_pAS.bed
 
 bedtools_slop $pASs $chrom_sizes 5000 4999 $pAS_5k_5k
 bedtools_slop $pASs $chrom_sizes 0    5000 $pAS_0_5k
+bedtools_slop $pASs $chrom_sizes 0    499  $pAS_0_500
+bedtools_slop $pASs $chrom_sizes 500  0    $pAS_500_0
 
 #=====pAS_REGION=====
 

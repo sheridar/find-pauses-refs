@@ -7,6 +7,7 @@ mkdir -p $base_dir
 #<<=====BASE_LISTS=====
 
 # Created base gene list from gtf
+# Need to subtract 1 from start position since gtf start is 1-based
 gtf=$gtf_dir/$spec.$gen.$rel.gtf
 genes=$base_dir/$gen\_genes.bed
 
@@ -20,7 +21,7 @@ then
             id   = substr($0, RSTART, RLENGTH);
             type = match($0, /gene_biotype \"[A-Za-z0-9_]+/); 
             type = substr($0, RSTART, RLENGTH); 
-            print "chr"$1, $4, $5, id"|"name, $6, $7, name, type;
+            print "chr"$1, $4 - 1, $5, id"|"name, $6, $7, name, type;
         }' \
         | sed -r 's/gene_\w+ "//g' \
         | awk -v OFS="\t" '{
