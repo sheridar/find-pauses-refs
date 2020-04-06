@@ -4,6 +4,7 @@ mkdir -p $splice_dir
 
 
 # Created list of exons from gtf
+# Need to subtract 1 from start position since gtf start is 1-based
 gtf=$gtf_dir/$spec.$gen.$rel.gtf
 genes=$base_dir/$gen\_genes.bed
 exons=$splice_dir/$gen\_exons.bed
@@ -13,7 +14,7 @@ then
     cat $gtf \
         | awk -v OFS="\t" '{
             if ($3 == "gene") {
-                start = $4;
+                start = $4 - 1;
                 end   = $5
             } else if ($3 == "exon") {
                 name = match($0, /gene_name "[[:alnum:]]+/);
@@ -22,7 +23,7 @@ then
                 id   = substr($0, RSTART, RLENGTH);
                 type = match($0, /gene_biotype \"[A-Za-z0-9_]+/); 
                 type = substr($0, RSTART, RLENGTH); 
-                print "chr"$1, $4, $5, "chr"$1":"start"-"end$7";"id"|"name, $6, $7, name, type;
+                print "chr"$1, $4 - 1, $5, "chr"$1":"start"-"end$7";"id"|"name, $6, $7, name, type;
             }
         }' \
         | sed -r 's/gene_\w+ "//g' \
