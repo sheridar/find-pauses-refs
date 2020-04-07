@@ -59,4 +59,34 @@ then
 fi
     
 
+# Created bed files that include 50 windows of variable length for exons
+wins_exons=$splice_dir/$gen\_exons_50w.bed
+
+if [ ! -s $wins_exons ]
+then
+    cat $exons \
+        | awk -v OFS="\t" '{$4 = $1":"$2"-"$3";"$4; print}' \
+        > tmp_exons
+
+    make_windows tmp_exons "-n 50" $wins_exons
+
+    rm tmp_exons
+fi
+
+
+# Created bed files that include 100 windows of variable length for introns
+wins_introns=$splice_dir/$gen\_introns_100w.bed
+
+if [ ! -s $wins_introns ]
+then
+    cat $introns \
+        | awk -v OFS="\t" '{$4 = $1":"$2"-"$3";"$4; print}' \
+        > tmp_introns
+    
+    make_windows tmp_introns "-n 100" $wins_introns
+    
+    rm tmp_introns
+fi
+
+
 
