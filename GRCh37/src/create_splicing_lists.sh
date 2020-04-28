@@ -30,12 +30,14 @@ then
         | awk '$8 == "protein_coding"' \
         | bedtools sort \
         > tmp_exons
-    
+
+    # Merge exons
     cat tmp_exons \
         | bedtools merge -s -i - \
         | awk -v OFS="\t" '{print $1, $2, $3, "name", ".", $4}' \
         > tmp_merge
     
+    # Retrieve gene names
     intersectBed -wo -s -a tmp_exons -b tmp_merge \
         | awk -v OFS="\t" '{print $1, $10, $11, $4, $5, $6, $7, $8}' \
         | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
@@ -46,6 +48,7 @@ fi
 
 
 # Created list of introns
+# THESE COORDINATES ARE NOT ACCURATE FOR GENES OVERLAPPING ON THE SAME STRAND
 introns=$splice_dir/$gen\_introns.bed
 
 if [ ! -s $introns ]

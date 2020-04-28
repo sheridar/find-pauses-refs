@@ -57,7 +57,53 @@ then
         | sort -k1,1 -k2,2n -k3,3n -u \
         > $introns
 fi
-    
+
+
+# Created bed files for 5' splice sites
+ss5=$splice_dir/$gen\_5ss.bed
+ss5_2bp=$splice_dir/$gen\_5ss_2bp.bed
+
+if [ ! -s $ss5_2bp ]
+then
+    cat $introns \
+        | awk -v OFS="\t" '{
+            if ($6 == "+") {
+                $3 = $2 + 1
+            } else {
+                $2 = $3 - 1
+            };
+            print
+        }' \
+        > $ss5
+
+    cat $ss5 \
+        | bedtools slop -b 2 -g $chrom_sizes \
+        > $ss5_2bp
+fi
+
+
+# Created bed files for 5' splice sites
+ss3=$splice_dir/$gen\_3ss.bed
+ss3_2bp=$splice_dir/$gen\_3ss_2bp.bed
+
+if [ ! -s $ss3_2bp ]
+then
+    cat $introns \
+        | awk -v OFS="\t" '{
+            if ($6 == "+") {
+                $2 = $3 - 1
+            } else {
+                $3 = $2 + 1
+            };
+            print
+        }' \
+        > $ss3
+
+    cat $ss3 \
+        | bedtools slop -b 2 -g $chrom_sizes \
+        > $ss3_2bp
+fi
+
 
 # Created bed files that include 50 windows of variable length for exons
 wins_exons=$splice_dir/$gen\_exons_50w.bed
