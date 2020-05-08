@@ -43,8 +43,8 @@ body_slop=$reg_dir/$gen\_4_-5kb_+5kb.bed
 
 bedtools_slop $genes_bed $chrom_sizes -300 0    $body
 bedtools_slop $genes_bed $chrom_sizes -500 -501 $body_4
-bedtools_slop $genes_bed $chrom_sizes 0    4999 $body_5k
-bedtools_slop $genes_bed $chrom_sizes 5000 4999 $body_slop
+bedtools_slop $genes_bed $chrom_sizes 0    5000 $body_5k
+bedtools_slop $genes_bed $chrom_sizes 5000 5000 $body_slop
 
 #=====BODY_REGION=====
 
@@ -60,10 +60,10 @@ pAS_0_5k=$reg_dir/$gen\_3_pAS_+5kb.bed
 pAS_0_500=$reg_dir/$gen\_3_pAS_+500bp.bed
 pAS_500_0=$reg_dir/$gen\_3_-500bp_pAS.bed
 
-bedtools_slop $pASs $chrom_sizes 5000 4999 $pAS_5k_5k
-bedtools_slop $pASs $chrom_sizes 0    4999 $pAS_0_5k
-bedtools_slop $pASs $chrom_sizes 0    499  $pAS_0_500
-bedtools_slop $pASs $chrom_sizes 500  0    $pAS_500_0
+bedtools_slop $pASs $chrom_sizes 4999 5000 $pAS_5k_5k
+bedtools_slop $pASs $chrom_sizes 0    5000 $pAS_0_5k
+bedtools_slop $pASs $chrom_sizes 0    500  $pAS_0_500
+bedtools_slop $pASs $chrom_sizes 499  0    $pAS_500_0
 
 #=====pAS_REGION=====
 
