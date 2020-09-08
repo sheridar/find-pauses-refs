@@ -28,6 +28,7 @@ then
             $4 = $1":"$2"-"$3$6";"$4;
             print;
         }' \
+        | sort -k1,1 -k2,2n \
         > $genes
 fi
 
@@ -40,7 +41,7 @@ if [ ! -s $genes_bed ]
 then
     cat $genes \
         | awk '$3 - $2 >= 1000 && $8 == "protein_coding"' \
-        | bedtools sort \
+        | sort -k1,1 -k2,2n \
         > $genes_filt
 
     cat $genes_filt \
