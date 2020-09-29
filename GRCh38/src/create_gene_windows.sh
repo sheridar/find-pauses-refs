@@ -13,6 +13,14 @@ wins_5=$win_dir/$gen\_5_-5kb_+5kb_10bp.bed
 make_windows $TSS_5k_5k "-w 10" $wins_5
 
 
+# Created bed files that include 400 10bp windows for the region +/-2kb
+# around the TSS
+wins_5=$win_dir/$gen\_5_-2kb_+2kb_10bp.bed
+
+make_windows $TSS_2k_2k "-w 10" $wins_5
+
+
+# Created bed files that include 200 50bp windows for the region +/-5kb
 # Created bed files that include 200 50bp windows for the region +/-5kb
 # around the TSS
 wins_5=$win_dir/$gen\_5_-5kb_+5kb_50bp.bed

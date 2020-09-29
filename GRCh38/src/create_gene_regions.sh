@@ -12,6 +12,7 @@ TSS_0_1k=$reg_dir/$gen\_5_TSS_+1kb.bed
 TSS_0_2k=$reg_dir/$gen\_5_TSS_+2kb.bed
 TSS_0_5k=$reg_dir/$gen\_5_TSS_+5kb.bed
 TSS_0_20k=$reg_dir/$gen\_5_TSS_+20kb.bed
+TSS_2k_2k=$reg_dir/$gen\_5_-2kb_+2kb.bed
 TSS_5k_5k=$reg_dir/$gen\_5_-5kb_+5kb.bed
 TSS_500_100k=$reg_dir/$gen\_5_+500bp_+100kb.bed
 TSS_5k_60k=$reg_dir/$gen\_5_-5kb_+60kb.bed
@@ -22,6 +23,7 @@ bedtools_slop $TSSs $chrom_sizes 0    999   $TSS_0_1k
 bedtools_slop $TSSs $chrom_sizes 0    1999  $TSS_0_2k
 bedtools_slop $TSSs $chrom_sizes 0    4999  $TSS_0_5k
 bedtools_slop $TSSs $chrom_sizes 0    19999 $TSS_0_20k
+bedtools_slop $TSSs $chrom_sizes 2000 1999  $TSS_2k_2k
 bedtools_slop $TSSs $chrom_sizes 5000 4999  $TSS_5k_5k
 bedtools_slop $TSSs $chrom_sizes -500 99999 $TSS_500_100k
 bedtools_slop $TSSs $chrom_sizes 5000 59999 $TSS_5k_60k
