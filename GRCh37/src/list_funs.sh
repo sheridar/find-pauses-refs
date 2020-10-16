@@ -14,7 +14,7 @@ filter_gtf() {
     then
         cat $in_bed \
             | awk -v filt="$filt" '$8 == filt' \
-            | bedtools sort \
+            | sort -k1,1 -k2,2n \
             | cut -f 1-6 \
             > $out_bed
     fi

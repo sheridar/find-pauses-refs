@@ -28,8 +28,57 @@ then
             $4 = $1":"$2"-"$3$6";"$4;
             print;
         }' \
+        | sort -k1,1 -k2,2n \
         > $genes
 fi
+
+
+# Created gene list containing coordinates for ORFs
+#cds=$base_dir/$gen\_cds.bed
+#
+#if [ ! -s $cds ]
+#then
+#    # Extract fields from gtf
+#    cat $gtf \
+#        | sort -k10,10 -k4,4n \
+#        | awk -v OFS="\t" '($3 ~ "gene|transcript|start_codon|stop_codon") {
+#            if ($3 == "gene") {
+#                start = $4 - 1;
+#                end = $5;
+#            } else if ($3 == "start_codon") {
+#                if ($7 == "+") {
+#                    cds_start = $4 - 1;
+#                } else if ($7 == "-") {
+#                    cds_end = $5
+#                };
+#                name  = match($0, /gene_name "[[:alnum:]]+/);
+#                name  = substr($0, RSTART, RLENGTH);
+#                id    = match($0, /gene_id "[[:alnum:]]+/);
+#                id    = substr($0, RSTART, RLENGTH);
+#                type  = match($0, /gene_biotype "[A-Za-z0-9_]+/); 
+#                type  = substr($0, RSTART, RLENGTH);
+#                tr_id = match($0, /transcript_id "[[:alnum:]]+/);
+#                tr_id = substr($0, RSTART, RLENGTH);
+#                num   = match($0, /exon_number "[0-9]+/);
+#                num   = substr($0, RSTART, RLENGTH);
+#            } else if ($3 == "stop_codon") {
+#                if ($7 == "+") {
+#                    cds_end = $5;
+#                } else if ($7 == "-") {
+#                    cds_start = $4 - 1;
+#                };
+#                print "chr"$1, cds_start, cds_end, \
+#                    "chr"$1":"start"-"end$7";"id"|"name, \
+#                    num, $7, name, tr_id, type;
+#            };
+#        }' \
+#        | sed -r 's/(gene|transcript|exon)_\w+ "//g' \
+#        | awk '$8 == "protein_coding"' \
+#        | sort -k1,1 -k2,2n -k3,3n -u \
+#        > $cds
+#
+#        #| cut -f1-9 \
+#fi
 
 
 # Filtered for protein coding genes
@@ -40,7 +89,7 @@ if [ ! -s $genes_bed ]
 then
     cat $genes \
         | awk '$3 - $2 >= 1000 && $8 == "protein_coding"' \
-        | bedtools sort \
+        | sort -k1,1 -k2,2n \
         > $genes_filt
 
     cat $genes_filt \
@@ -72,11 +121,15 @@ filter_gtf $genes rRNA   $rRNAs
 sep_0k=$base_dir/$gen\_0ksep.bed
 sep_1k=$base_dir/$gen\_1ksep.bed
 sep_2k=$base_dir/$gen\_2ksep.bed
+sep_3k=$base_dir/$gen\_3ksep.bed
+sep_4k=$base_dir/$gen\_4ksep.bed
 sep_5k=$base_dir/$gen\_5ksep.bed
 
 get_closest $genes_bed 0    $sep_0k
 get_closest $genes_bed 1000 $sep_1k
 get_closest $genes_bed 2000 $sep_2k
+get_closest $genes_bed 3000 $sep_3k
+get_closest $genes_bed 4000 $sep_4k
 get_closest $genes_bed 5000 $sep_5k
 
 #=====SEPARATED_GENES=====
