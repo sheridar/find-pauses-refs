@@ -4,6 +4,7 @@
 #BSUB -e logs/%J.err
 #BSUB -o logs/%J.out
 #BSUB -R rusage[mem=8]
+#BSUB -q rna
 
 
 # Directories 

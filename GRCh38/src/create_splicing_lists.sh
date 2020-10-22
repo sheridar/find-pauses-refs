@@ -11,33 +11,8 @@ exons=$splice_dir/$gen\_exons.bed
 
 if [ ! -s $exons ]
 then
-    # Extract fields from gtf
-    cat $gtf \
-        | awk -v OFS="\t" '{
-            if ($3 == "gene") {
-                start = $4 - 1;
-                end   = $5
-            } else if ($3 == "exon") {
-                name  = match($0, /gene_name "[[:alnum:]]+/);
-                name  = substr($0, RSTART, RLENGTH);
-                id    = match($0, /gene_id "[[:alnum:]]+/);
-                id    = substr($0, RSTART, RLENGTH);
-                type  = match($0, /gene_biotype "[A-Za-z0-9_]+/); 
-                type  = substr($0, RSTART, RLENGTH);
-                tr_id = match($0, /transcript_id "[[:alnum:]]+/);
-                tr_id = substr($0, RSTART, RLENGTH);
-                conf  = match($0, /transcript_support_level "([0-9]|NA)/);
-                conf  = substr($0, RSTART, RLENGTH);
-                num   = match($0, /exon_number "[0-9]+/);
-                num   = substr($0, RSTART, RLENGTH);
-                print "chr"$1, $4 - 1, $5, \
-                    "chr"$1":"start"-"end$7";"id"|"name, \
-                    num, $7, name, tr_id, type, conf;
-            }
-        }' \
-        | sed -r 's/(gene|transcript|exon)_\w+ "//g' \
-        | awk '$9 == "protein_coding" && $10 == 1' \
-        | cut -f1-9 \
+    $src_dir/create_splicing_lists.py $gtf \
+        | awk '$9 == "protein_coding"' \
         | sort -k1,1 -k2,2n \
         > $exons
 fi
@@ -63,7 +38,7 @@ then
 fi
 
 
-# Created list of introns
+# Create list of introns
 introns=$splice_dir/$gen\_introns.bed
 introns_merge=$splice_dir/$gen\_introns_merge.bed
 
@@ -78,7 +53,7 @@ then
 fi
 
 
-# Created bed files for 5' splice sites
+# Create bed files for 5' splice sites
 ss5=$splice_dir/$gen\_5ss.bed
 ss5_2bp=$splice_dir/$gen\_5ss_2bp.bed
 
@@ -95,7 +70,7 @@ then
 fi
 
 
-# Created bed files for 3' splice sites
+# Create bed files for 3' splice sites
 ss3=$splice_dir/$gen\_3ss.bed
 ss3_2bp=$splice_dir/$gen\_3ss_2bp.bed
 
@@ -112,7 +87,7 @@ then
 fi
 
 
-# Created bed files that include 50 windows of variable length for exons
+# Create bed files that include 50 windows of variable length for exons
 wins_exons=$splice_dir/$gen\_exons_50w.bed
 
 if [ ! -s $wins_exons ]
@@ -127,7 +102,7 @@ then
 fi
 
 
-# Created bed files that include 100 windows of variable length for introns
+# Create bed files that include 100 windows of variable length for introns
 wins_introns=$splice_dir/$gen\_introns_100w.bed
 
 if [ ! -s $wins_introns ]

@@ -13,21 +13,7 @@ genes=$base_dir/$gen\_genes.bed
 
 if [ ! -s $genes ]
 then
-    cat $gtf \
-        | awk -v OFS="\t" '($3 == "gene") {
-            name = match($0, /gene_name "[[:alnum:]]+/);
-            name = substr($0, RSTART, RLENGTH);
-            id   = match($0, /gene_id "[[:alnum:]]+/);
-            id   = substr($0, RSTART, RLENGTH);
-            type = match($0, /gene_biotype \"[A-Za-z0-9_]+/); 
-            type = substr($0, RSTART, RLENGTH); 
-            print "chr"$1, $4 - 1, $5, id"|"name, $6, $7, name, type;
-        }' \
-        | sed -r 's/gene_\w+ "//g' \
-        | awk -v OFS="\t" '{
-            $4 = $1":"$2"-"$3$6";"$4;
-            print;
-        }' \
+    $src_dir/create_base_lists.py $gtf \
         | sort -k1,1 -k2,2n \
         > $genes
 fi
