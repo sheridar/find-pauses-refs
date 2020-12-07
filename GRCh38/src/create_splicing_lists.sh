@@ -14,6 +14,8 @@ if [ ! -s $exons ]
 then
     $src_dir/create_splicing_lists.py $gtf 3 \
         | awk '$9 == "protein_coding"' \
+        | bedtools groupby -g 1-4,6,7 -c 5,8 -o collapse \
+        | awk -v OFS="\t" '{print $1, $2, $3, $4, $7, $5, $6, $8}' \
         | sort -k1,1 -k2,2n \
         > $exons
 fi
@@ -31,7 +33,7 @@ then
     
     # Retrieve gene names for exons
     intersectBed -wo -s -a $exons -b tmp_merge \
-        | awk -v OFS="\t" '{print $1, $11, $12, $4, $5, $6, $7, $8, $9}' \
+        | awk -v OFS="\t" '{print $1, $10, $11, $4, $5, $6, $7, $8}' \
         | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
         > $exons_merge
     
@@ -63,7 +65,7 @@ ss5_wins=$splice_dir/$gen\_5ss_50bp_1bp.bed
 
 if [ ! -s $ss5_wins ]
 then
-    cat $exons \
+    cat $exons_merge \
         | awk -v OFS="\t" '{$4 = $1":"$2"-"$3";"$4; print}' \
         | bedtools flank -i - -g $chrom_sizes -s -r 1 -l 0 \
         > $ss5
@@ -71,6 +73,7 @@ then
     cat $ss5 \
         | bedtools slop -b 2 -g $chrom_sizes \
         | cut -f1-6 \
+        | sort -k1,1 -k2,2n \
         > $ss5_2bp
 
     bedtools_slop $ss5 $chrom_sizes 50 49 $ss5_50bp
@@ -89,7 +92,7 @@ ss3_wins=$splice_dir/$gen\_3ss_50bp_1bp.bed
 
 if [ ! -s $ss3_wins ]
 then
-    cat $exons \
+    cat $exons_merge \
         | awk -v OFS="\t" '{$4 = $1":"$2"-"$3";"$4; print}' \
         | bedtools flank -i - -g $chrom_sizes -s -r 0 -l 1 \
         > $ss3
@@ -97,6 +100,7 @@ then
     cat $ss3 \
         | bedtools slop -b 2 -g $chrom_sizes \
         | cut -f1-6 \
+        | sort -k1,1 -k2,2n \
         > $ss3_2bp
 
     bedtools_slop $ss3 $chrom_sizes 50 49 $ss3_50bp
