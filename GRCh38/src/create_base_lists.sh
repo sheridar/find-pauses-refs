@@ -59,11 +59,13 @@ filter_gtf $genes rRNA   $rRNAs
 sep_0k=$base_dir/$gen\_0ksep.bed
 sep_1k=$base_dir/$gen\_1ksep.bed
 sep_2k=$base_dir/$gen\_2ksep.bed
+sep_3k=$base_dir/$gen\_3ksep.bed
 sep_5k=$base_dir/$gen\_5ksep.bed
 
 get_closest $genes_bed 0    $sep_0k
 get_closest $genes_bed 1000 $sep_1k
 get_closest $genes_bed 2000 $sep_2k
+get_closest $genes_bed 3000 $sep_3k
 get_closest $genes_bed 5000 $sep_5k
 
 #=====SEPARATED_GENES=====

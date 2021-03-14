@@ -113,7 +113,7 @@ make_windows $pAS_5k_5k "-w 50" $wins_3
 
 # Created bed files that include 50 200bp windows for the region +/-5kb
 # around the pAS
-wins_3=$win_dir/$gen\_3_pAS_+5kb_200bp.bed
+wins_3=$win_dir/$gen\_3_-5kb_+5kb_200bp.bed
 
 make_windows $pAS_5k_5k "-w 200" $wins_3
 
