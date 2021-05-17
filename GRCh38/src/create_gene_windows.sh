@@ -62,6 +62,21 @@ wins_5=$win_dir/$gen\_5_TSS_+100kb_500bp.bed
 
 make_windows $TSS_0_100k "-w 500" $wins_5
 
+
+# Created bed files that include 500 200bp windows for the region from the
+# TSS to +100kb downstream of the TSS 
+wins_5=$win_dir/$gen\_5_TSS_+100kb_200bp.bed
+
+make_windows $TSS_0_100k "-w 200" $wins_5
+
+
+# Created bed files that include 250 200bp windows for the region from the
+# TSS to +50kb downstream of the TSS
+wins_5=$win_dir/$gen\_5_TSS_+50kb_200bp.bed
+
+make_windows $TSS_0_50k "-w 200" $wins_5
+
+
 # Created bed files that include 100 1kb windows for the region from the
 # TSS to +100kb downstream of the TSS 
 wins_5=$win_dir/$gen\_5_TSS_+100kb_1kb.bed
@@ -69,6 +84,40 @@ wins_5=$win_dir/$gen\_5_TSS_+100kb_1kb.bed
 make_windows $TSS_0_100k "-w 1000" $wins_5
 
 #=====TSS_WINDOWS=====
+
+
+
+
+
+#<<=====PAUSING_ZONES=====
+
+# Adjusted coordinates for non-overlapping genes so they are divisible by
+# the window size. If coordinates are not adjusted, when creating windows
+# for the entire gene, there will be a window at the end (or beginning for
+# - strand) that is smaller than the window size.
+
+win_size=200
+new_genes=$win_dir/$gen\_200bp_lengths.bed
+gene_wins=$win_dir/$gen\_4_TSS_pAS_$win_size\bp.bed
+
+if [ ! -s $new_genes ]
+then
+    cat $sep_0k \
+        | awk -v size=$win_size -v OFS="\t" '{
+            len = int(($3 - $2) / size) * size;
+            if ($6 == "+") {
+                $3 = $2 + len;
+            } else {
+                $2 = $3 - len;
+            };
+            print
+        }' \
+        > $new_genes
+fi
+
+make_windows $new_genes "-w $win_size" $gene_wins
+
+#=====PAUSING_ZONES=====
 
 
 
