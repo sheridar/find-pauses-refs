@@ -51,6 +51,7 @@ bedtools_slop() {
         cat $bed \
             | bedtools slop -s -i - -g $chrom_sizes -l $left -r $right \
             | sort -k1,1 -k2,2n \
+            | gzip \
             > $out_bed
     fi
 }
@@ -93,6 +94,7 @@ make_windows() {
 
         cat $tmp_2 \
             | sort -k1,1 -k2,2n \
+            | gzip \
             > $out_bed
 
         rm $tmp_1 $tmp_2
