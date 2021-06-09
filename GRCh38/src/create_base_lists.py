@@ -23,8 +23,8 @@ def fetch_genes(gtf_in):
             g_name = chrom + ":" + start + "-" + end + strand + ";" + g_name
 
             print(
-                "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" %
-                (chrom, start, end, g_name, ".", strand, sym, g_type)
+                "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" %
+                (chrom, start, end, g_name, ".", strand, g_id, sym, g_type)
             )
 
 fetch_genes(sys.argv[1])

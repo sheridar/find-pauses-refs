@@ -7,8 +7,8 @@ mkdir -p $splice_dir
 # Need to subtract 1 from start position since gtf start is 1-based
 # Only using exons from transcripts with at least support level 3
 gtf=$gtf_dir/$spec.$gen.$rel.gtf
-genes=$base_dir/$gen\_genes.bed
-exons=$splice_dir/$gen\_exons.bed
+genes=$base_dir/$gen\_genes.bed.gz
+exons=$splice_dir/$gen\_exons.bed.gz
 
 if [ ! -s $exons ]
 then
@@ -22,7 +22,7 @@ fi
 
 
 # Merge overlapping exons
-exons_merge=$splice_dir/$gen\_exons_merge.bed
+exons_merge=$splice_dir/$gen\_exons_merge.bed.gz
 
 if [ ! -s $exons_merge ]
 then
@@ -42,8 +42,8 @@ fi
 
 
 # Create list of introns
-introns=$splice_dir/$gen\_introns.bed
-introns_merge=$splice_dir/$gen\_introns_merge.bed
+introns=$splice_dir/$gen\_introns.bed.gz
+introns_merge=$splice_dir/$gen\_introns_merge.bed.gz
 
 if [ ! -s $introns_merge ]
 then
@@ -57,11 +57,11 @@ fi
 
 
 # Create bed files for 5' splice sites
-ss5=$splice_dir/$gen\_5ss.bed
-ss5_2bp=$splice_dir/$gen\_5ss_2bp.bed
-ss5_50bp=$splice_dir/$gen\_5ss_50bp.bed
-ss5_100bp=$splice_dir/$gen\_5ss_100bp.bed
-ss5_wins=$splice_dir/$gen\_5ss_50bp_1bp.bed
+ss5=$splice_dir/$gen\_5ss.bed.gz
+ss5_2bp=$splice_dir/$gen\_5ss_2bp.bed.gz
+ss5_50bp=$splice_dir/$gen\_5ss_50bp.bed.gz
+ss5_100bp=$splice_dir/$gen\_5ss_100bp.bed.gz
+ss5_wins=$splice_dir/$gen\_5ss_50bp_1bp.bed.gz
 
 if [ ! -s $ss5_wins ]
 then
@@ -84,11 +84,11 @@ fi
 
 
 # Create bed files for 3' splice sites
-ss3=$splice_dir/$gen\_3ss.bed
-ss3_2bp=$splice_dir/$gen\_3ss_2bp.bed
-ss3_50bp=$splice_dir/$gen\_3ss_50bp.bed
-ss3_100bp=$splice_dir/$gen\_3ss_100bp.bed
-ss3_wins=$splice_dir/$gen\_3ss_50bp_1bp.bed
+ss3=$splice_dir/$gen\_3ss.bed.gz
+ss3_2bp=$splice_dir/$gen\_3ss_2bp.bed.gz
+ss3_50bp=$splice_dir/$gen\_3ss_50bp.bed.gz
+ss3_100bp=$splice_dir/$gen\_3ss_100bp.bed.gz
+ss3_wins=$splice_dir/$gen\_3ss_50bp_1bp.bed.gz
 
 if [ ! -s $ss3_wins ]
 then
@@ -111,7 +111,7 @@ fi
 
 
 # Create bed files that include 50 windows of variable length for exons
-wins_exons=$splice_dir/$gen\_exons_25w.bed
+wins_exons=$splice_dir/$gen\_exons_25w.bed.gz
 
 if [ ! -s $wins_exons ]
 then
@@ -126,7 +126,7 @@ fi
 
 
 # Create bed files that include 100 windows of variable length for introns
-wins_introns=$splice_dir/$gen\_introns_50w.bed
+wins_introns=$splice_dir/$gen\_introns_50w.bed.gz
 
 if [ ! -s $wins_introns ]
 then
