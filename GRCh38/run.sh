@@ -15,13 +15,14 @@ rel=95
 
 ref_dir=/beevol/home/rbilab/ref
 gtf_dir=$ref_dir/annotation/$org/$gen/gtf
+fa_dir=$ref_dir/genome/$org/$gen/dna
 list_dir=$HOME/ref/gene_lists/$gen
 src_dir=$list_dir/src
 base_dir=$list_dir/base_lists
 reg_dir=$list_dir/gene_regions
 win_dir=$list_dir/gene_windows
 splice_dir=$list_dir/splicing_lists
-chrom_sizes=$ref_dir/genome/$org/$gen/dna/$spec.$gen.dna.primary_assembly.UCSC.fa.fai
+chrom_sizes=$fa_dir/$spec.$gen.dna.primary_assembly.UCSC.fa.fai
 
 mkdir -p $list_dir/logs
 
@@ -39,5 +40,5 @@ source $src_dir/create_base_lists.sh
 #source $src_dir/create_gene_windows.sh
 
 # Create splicing bed files
-#source $src_dir/create_splicing_lists.sh
+source $src_dir/create_splicing_lists.sh
 
