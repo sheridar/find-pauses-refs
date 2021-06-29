@@ -3,7 +3,6 @@
 module load bedtools
 
 
-
 # Function to filter gtf
 filter_genes() {
     local in_bed=$1
@@ -22,17 +21,26 @@ filter_genes() {
 
 
 # Function to run bedtools closest
+# A distance of 0 indicates overlap
 get_closest() {
     local in_bed=$1
     local dist=$2
     local out_bed=$3
-    local args=$4
+
+    local args='-k 2 -d'
+
+    if [[ $# > 3 ]]
+    then
+        local args="$args $4"
+    fi
 
     if [ ! -s $out_bed ]
-    then 
+    then
+        ncol=$(zcat -f $in_bed |  awk '$NR == 1 {print NF}')
+
         bedtools closest -a $in_bed -b $in_bed -k 2 -d $args \
-            | awk -v dist=$dist '$13 != 0 && $13 >= dist' \
-            | cut -f1-6 \
+            | awk -v dist=$dist '$NF != 0 && $NF >= dist' \
+            | cut -f1-$ncol \
             | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
             | gzip \
             > $out_bed
@@ -77,7 +85,7 @@ make_windows() {
         cat $tmp_1 \
             | awk -v strand=$strand '$6 == strand' \
             | bedtools makewindows -i srcwinnum -b - $num $flags \
-            | awk -v OFS="\t" -v strand=$strand '{ gsub("*_", "\t", $4); print $0, strand }' \
+            | awk -v OFS="\t" -v strand=$strand '{gsub("\*_", "\t", $4); print $0, strand}' \
             >> $tmp_2 
     }
 
