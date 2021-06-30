@@ -21,6 +21,8 @@ source "$src_dir/list_funs.sh"
 
 
 # Convert hg19 coordinates to hg38
+# Coordinates are 1-based, subtract 1 from start to convert to 0-based
+# half-open
 chain='hg19ToHg38.over.chain.gz'
 
 names=('ATAC' 'GCAG')
@@ -38,7 +40,7 @@ then
             $1     = "chr"$1;
 	        strand = $4;
             name   = $5;
-            print $1, $2, $3, name, ".", strand
+            print $1, $2 - 1, $3, name, ".", strand
         }' \
         > "$hg19.bed"
 
@@ -80,18 +82,22 @@ fi
 
 # Create windows around splice sites
 ss5_50bp="${nm}_5ss_50bp.bed.gz"
+ss5_sep="${nm}_5ss_50bp_sep.bed.gz"
 ss5_wins="${nm}_5ss_50bp_1bp.bed.gz"
 
 ss3_50bp="${nm}_3ss_50bp.bed.gz"
+ss3_sep="${nm}_3ss_50bp_sep.bed.gz"
 ss3_wins="${nm}_3ss_50bp_1bp.bed.gz"
 
 if [ ! -s "$ss3_wins" ]
 then
     bedtools_slop "$ss5" "$chrom_sizes" 50 49 "$ss5_50bp"
-    make_windows "$ss5_50bp" '-w 1' "$ss5_wins"
+    get_closest "$ss5_50bp" 50 "$ss5_sep" '-s'
+    make_windows "$ss5_sep" '-w 1' "$ss5_wins"
 
     bedtools_slop "$ss3" "$chrom_sizes" 50 49 "$ss3_50bp"
-    make_windows "$ss3_50bp" '-w 1' "$ss3_wins"
+    get_closest "$ss3_50bp" 50 "$ss3_sep" '-s'
+    make_windows "$ss3_sep" '-w 1' "$ss3_wins"
 fi
 
 
