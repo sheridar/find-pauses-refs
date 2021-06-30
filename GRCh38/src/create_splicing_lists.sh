@@ -23,10 +23,11 @@ fi
 # Create GenePred table from GTF
 pred="$splice_dir/${gen}_pred.tsv"
 pred_bed="$splice_dir/${gen}_pred.bed"
-tmp="$(mktemp tmp.XXXXX)"
 
 if [ ! -s "$pred_bed" ]
 then
+    tmp="$(mktemp tmp.XXXXX)"
+
     gtfToGenePred -genePredExt "$gtf_filt" "$tmp"
     
     cat "$tmp" \
