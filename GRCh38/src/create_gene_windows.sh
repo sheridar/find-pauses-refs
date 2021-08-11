@@ -1,5 +1,7 @@
 #! /usr/bin/env bash
 
+set -o pipefail -o nounset -o errexit -x
+
 mkdir -p $win_dir
 
 
@@ -102,7 +104,7 @@ gene_wins=$win_dir/$gen\_4_TSS_pAS_$win_size\bp.bed.gz
 
 if [ ! -s $new_genes ]
 then
-    cat $sep_0k \
+    zcat $sep_0k \
         | awk -v size=$win_size -v OFS="\t" '{
             len = int(($3 - $2) / size) * size;
             if ($6 == "+") {
@@ -112,6 +114,7 @@ then
             };
             print
         }' \
+        | gzip \
         > $new_genes
 fi
 
@@ -172,72 +175,72 @@ make_windows $pAS_5k_5k "-w 200" $wins_3
 
 
 
-#<<=====543_WINDOWS=====
-
-# These files include 200 50bp windows for the region from -5kb to +5kb
-# around the TSS, 40 windows of variable length for the region from +500bp
-# from the TSS to -500bp from the pAS, and 200 50bp windows for the
-# region from -5kb to +5kb around the pAS
-
-wins_5=$win_dir/$gen\_5_-5kb_+5kb_50bp.bed.gz
-wins_4=$win_dir/$gen\_4_+500bp_-500bp_40w.bed.gz
-wins_3=$win_dir/$gen\_3_-5kb_+5kb_50bp.bed.gz
-wins_543=$win_dir/$gen\_ChIP_543.bed.gz
-
-create_543 \
-    $wins_5 110 \
-    $wins_4 40 \
-    $wins_3 91 \
-    $wins_543
-
-
-# These files include 25 200bp windows for the region from -5kb to the
-# TSS and 25 200bp windows for the region from the pAS to +5kb
-wins_5=$win_dir/$gen\_5_-5kb_TSS_200bp.bed.gz
-wins_4=$win_dir/$gen\_4_TSS_pAS_30w.bed.gz
-wins_3=$win_dir/$gen\_3_pAS_+5kb_200bp.bed.gz
-wins_543=$win_dir/$gen\_Bru_543.bed.gz
-
-create_543 \
-    $wins_5 25 \
-    $wins_4 30 \
-    $wins_3 26 \
-    $wins_543
-
-#=====543_WINDOWS=====
-
-
+# <<=====543_WINDOWS=====
+# 
+# # These files include 200 50bp windows for the region from -5kb to +5kb
+# # around the TSS, 40 windows of variable length for the region from +500bp
+# # from the TSS to -500bp from the pAS, and 200 50bp windows for the
+# # region from -5kb to +5kb around the pAS
+# 
+# wins_5=$win_dir/$gen\_5_-5kb_+5kb_50bp.bed.gz
+# wins_4=$win_dir/$gen\_4_+500bp_-500bp_40w.bed.gz
+# wins_3=$win_dir/$gen\_3_-5kb_+5kb_50bp.bed.gz
+# wins_543=$win_dir/$gen\_ChIP_543.bed.gz
+# 
+# create_543 \
+#     $wins_5 110 \
+#     $wins_4 40 \
+#     $wins_3 91 \
+#     $wins_543
+# 
+# 
+# # These files include 25 200bp windows for the region from -5kb to the
+# # TSS and 25 200bp windows for the region from the pAS to +5kb
+# wins_5=$win_dir/$gen\_5_-5kb_TSS_200bp.bed.gz
+# wins_4=$win_dir/$gen\_4_TSS_pAS_30w.bed.gz
+# wins_3=$win_dir/$gen\_3_pAS_+5kb_200bp.bed.gz
+# wins_543=$win_dir/$gen\_Bru_543.bed.gz
+# 
+# create_543 \
+#     $wins_5 25 \
+#     $wins_4 30 \
+#     $wins_3 26 \
+#     $wins_543
+# 
+# =====543_WINDOWS=====
 
 
 
-#<<=====54_WINDOWS=====
-
-# These files include 55 100bp windows for the region from -5kb to +500bp
-# downstream of the TSS and 199 500bp windows for the region from +500bp
-# to +100kb downstream of the TSS
-wins_5=$win_dir/$gen\_5_-5kb_+5kb_100bp.bed.gz
-wins_4=$win_dir/$gen\_5_+500bp_+100kb_500bp.bed.gz
-wins_54=$win_dir/$gen\_ChIP_54.bed.gz
-
-create_543 \
-    $wins_5 55 \
-    $wins_4 199 \
-    $wins_54
 
 
-# These files include 50 100bp windows for the region from -5kb to the TSS
-# and 200 500bp windows for the region from the TSS to +100kb downstream
-# of the TSS
-wins_5=$win_dir/$gen\_5_-5kb_+5kb_100bp.bed.gz
-wins_4=$win_dir/$gen\_5_TSS_+100kb_500bp.bed.gz
-wins_54=$win_dir/$gen\_Bru_54.bed.gz
-
-create_543 \
-    $wins_5 50 \
-    $wins_4 200 \
-    $wins_54
-
-#=====54_WINDOWS=====
+# <<=====54_WINDOWS=====
+# 
+# # These files include 55 100bp windows for the region from -5kb to +500bp
+# # downstream of the TSS and 199 500bp windows for the region from +500bp
+# # to +100kb downstream of the TSS
+# wins_5=$win_dir/$gen\_5_-5kb_+5kb_100bp.bed.gz
+# wins_4=$win_dir/$gen\_5_+500bp_+100kb_500bp.bed.gz
+# wins_54=$win_dir/$gen\_ChIP_54.bed.gz
+# 
+# create_543 \
+#     $wins_5 55 \
+#     $wins_4 199 \
+#     $wins_54
+# 
+# 
+# # These files include 50 100bp windows for the region from -5kb to the TSS
+# # and 200 500bp windows for the region from the TSS to +100kb downstream
+# # of the TSS
+# wins_5=$win_dir/$gen\_5_-5kb_+5kb_100bp.bed.gz
+# wins_4=$win_dir/$gen\_5_TSS_+100kb_500bp.bed.gz
+# wins_54=$win_dir/$gen\_Bru_54.bed.gz
+# 
+# create_543 \
+#     $wins_5 50 \
+#     $wins_4 200 \
+#     $wins_54
+# 
+# =====54_WINDOWS=====
 
 
 

@@ -30,14 +30,17 @@ mkdir -p $list_dir/logs
 # Functions
 source $src_dir/list_funs.sh
 
+# Adjust gene coordinates based on TSS signal
+source $src_dir/fix_gene_coords.sh
+
 # Create base gene lists
 source $src_dir/create_base_lists.sh
 
 # Create gene region bed files
-#source $src_dir/create_gene_regions.sh
+source $src_dir/create_gene_regions.sh
 
 # Create gene window bed files
-#source $src_dir/create_gene_windows.sh
+source $src_dir/create_gene_windows.sh
 
 # Create splicing bed files
 source $src_dir/create_splicing_lists.sh

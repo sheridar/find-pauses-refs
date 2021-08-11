@@ -11,10 +11,11 @@ filter_genes() {
 
     if [ ! -s $out_bed ]
     then
-        cat $in_bed \
+        zcat $in_bed \
             | awk -v filt="$filt" '$9 == filt' \
             | sort -k1,1 -k2,2n \
             | cut -f 1-6 \
+            | gzip \
             > $out_bed
     fi
 }

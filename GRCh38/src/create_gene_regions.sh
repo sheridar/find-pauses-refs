@@ -1,5 +1,7 @@
 #! /usr/bin/env bash
 
+set -o pipefail -o nounset -o errexit -x
+
 mkdir -p $reg_dir
 
 

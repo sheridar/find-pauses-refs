@@ -7,6 +7,7 @@ mkdir -p $splice_dir
 module load R/4.0.3
 
 
+
 # Filtered GTF file to only include high confidence annotations
 gtf="$gtf_dir/$spec.$gen.$rel.gtf"
 gtf_filt="$splice_dir/${gen}_filt.gtf"
@@ -70,7 +71,7 @@ do
     sl_2="${prfx}_2bp.bed.gz"
     wins="${prfx}_50bp_1bp.bed.gz"
 
-    if [ ! -s "${prfx}_50bp_1bp.bed.gz" ]
+    if [ ! -s "$sl_2" ]
     then
         tmp="$(mktemp tmp.XXXXX)"
 
@@ -92,15 +93,20 @@ do
             "-w 1" \
             "$wins"
 
-        rm "$tmp"
-
         # Region +/-2bp around splice site
         bedtools_slop \
-            "$ss"
+            "$ss" \
             "$chrom_sizes" \
             2 \
             2 \
-            "$sl_2"
+            "$tmp"
+
+        zcat "$tmp" \
+            | cut -f 1-6 \
+            > "$sl_2"
+
+        rm "$tmp"
+
     fi
 done
 

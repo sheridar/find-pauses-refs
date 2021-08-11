@@ -1,24 +1,12 @@
 #! /usr/bin/env bash
 
+set -o pipefail -o nounset -o errexit -x
+
 mkdir -p $base_dir
 
 
 
 #<<=====BASE_LISTS=====
-
-# Created base gene list from gtf
-# Need to subtract 1 from start position since gtf start is 1-based
-gtf=$gtf_dir/$spec.$gen.$rel.gtf
-genes=$base_dir/$gen\_genes.bed.gz
-
-if [ ! -s $genes ]
-then
-    $src_dir/create_base_lists.py $gtf \
-        | sort -k1,1 -k2,2n \
-        | gzip \
-        > $genes
-fi
-
 
 # Filtered for protein coding genes
 genes_filt=$base_dir/$gen\_1klong.bed.gz
@@ -84,7 +72,7 @@ TSSs=$base_dir/$gen\_TSSs.bed.gz
 
 if [ ! -s $TSSs ] 
 then 
-    cat $genes_bed \
+    zcat $genes_bed \
         | bedtools flank -s -i - -g $chrom_sizes -l 1 -r 0 \
         | bedtools flank -s -i - -g $chrom_sizes -l 0 -r 1 \
         | sort -k1,1 -k2,2n \
@@ -97,7 +85,7 @@ pASs=$base_dir/$gen\_pASs.bed.gz
 
 if [ ! -s $pASs ] 
 then 
-    cat $genes_bed \
+    zcat $genes_bed \
         | bedtools flank -s -i - -g $chrom_sizes -l 0 -r 1 \
         | bedtools flank -s -i - -g $chrom_sizes -l 1 -r 0 \
         | sort -k1,1 -k2,2n \
