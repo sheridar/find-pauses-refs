@@ -138,6 +138,7 @@ then
 
             print chrom, start, end, name, score, strand, id, sym, type
         }' \
+        | sort -k1,1 -k2,2n \
         | gzip \
         > $genes
 fi
