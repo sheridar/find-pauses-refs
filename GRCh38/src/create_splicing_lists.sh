@@ -48,7 +48,6 @@ fi
 
 # Create splice site bed files
 fa="$fa_dir/$spec.$gen.dna.primary_assembly.UCSC.fa"
-genes="$base_dir/${gen}_genes.bed.gz"
 
 if [ ! -s "$splice_dir/${gen}_3ss.bed.gz" ]
 then

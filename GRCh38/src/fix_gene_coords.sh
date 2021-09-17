@@ -3,8 +3,6 @@
 set -o pipefail -o nounset -o errexit -x
 
 base_gene_dir=$base_dir/base_gene_files
-reads_dir=/beevol/home/sheridanr/Projects/Fong_projects/fong-spt5/results/NF_CB33plusTMP_mNETseq_QIAseq
-reads_file=NF_CB33plusTMP_mNETseq_QIAseq_shift.bed.gz
 
 mkdir -p $base_gene_dir
 

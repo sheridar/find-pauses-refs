@@ -52,6 +52,7 @@ bedtools_slop $TSSs $chrom_sizes 0    99999 $TSS_0_100k
 #<<=====BODY_REGION=====
 
 # Created bed files for the gene body region 
+body_100=$reg_dir/$gen\_4_+100bp_pAS.bed.gz
 body_300=$reg_dir/$gen\_4_+300bp_pAS.bed.gz
 body_5k=$reg_dir/$gen\_4_TSS_+5kb.bed.gz
 body_slop=$reg_dir/$gen\_4_-5kb_+5kb.bed.gz
@@ -64,6 +65,7 @@ body_2kb_2kb=$reg_dir/$gen\_4_+2kb_-2kb.bed.gz
 body_1kb_3kb=$reg_dir/$gen\_4_+1kb_-3kb.bed.gz
 body_2kb_3kb=$reg_dir/$gen\_4_+2kb_-3kb.bed.gz
 
+bedtools_slop $genes_bed $chrom_sizes -100  0     $body_100
 bedtools_slop $genes_bed $chrom_sizes -300  0     $body_300
 bedtools_slop $genes_bed $chrom_sizes 0     5000  $body_5k
 bedtools_slop $genes_bed $chrom_sizes 5000  5000  $body_slop

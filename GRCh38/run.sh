@@ -24,6 +24,10 @@ win_dir=$list_dir/gene_windows
 splice_dir=$list_dir/splicing_lists
 chrom_sizes=$fa_dir/$spec.$gen.dna.primary_assembly.UCSC.fa.fai
 
+# Files for identifying expressed isoforms to use for gene start coordinate
+reads_dir=/beevol/home/sheridanr/Projects/Fong_projects/fong-spt5/results/NF_CB33plusTMP_mNETseq_QIAseq
+reads_file=NF_CB33plusTMP_mNETseq_QIAseq_shift.bed.gz
+
 mkdir -p $list_dir/logs
 
 
