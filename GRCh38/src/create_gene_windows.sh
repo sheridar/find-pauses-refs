@@ -98,25 +98,41 @@ make_windows $TSS_0_100k "-w 1000" $wins_5
 # for the entire gene, there will be a window at the end (or beginning for
 # - strand) that is smaller than the window size.
 
+adjust_gene_lengths() {
+    local genes=$1
+    local win_size=$2
+    local out=$3
+
+    if [ ! -s $out ]
+    then
+        zcat $genes \
+            | awk -v size=$win_size -v OFS="\t" '{
+                len = int(($3 - $2) / size) * size;
+                if ($6 == "+") {
+                    $3 = $2 + len;
+                } else {
+                    $2 = $3 - len;
+                };
+                print
+            }' \
+            | gzip \
+            > $out
+    fi
+}
+
 win_size=200
-new_genes=$win_dir/$gen\_200bp_lengths.bed.gz
+new_genes=$win_dir/$gen\_$win_size\bp_lengths.bed.gz
 gene_wins=$win_dir/$gen\_4_TSS_pAS_$win_size\bp.bed.gz
 
-if [ ! -s $new_genes ]
-then
-    zcat $sep_0k \
-        | awk -v size=$win_size -v OFS="\t" '{
-            len = int(($3 - $2) / size) * size;
-            if ($6 == "+") {
-                $3 = $2 + len;
-            } else {
-                $2 = $3 - len;
-            };
-            print
-        }' \
-        | gzip \
-        > $new_genes
-fi
+adjust_gene_lengths $sep_0k $win_size $new_genes
+
+make_windows $new_genes "-w $win_size" $gene_wins
+
+win_size=20
+new_genes=$win_dir/$gen\_$win_size\bp_lengths.bed.gz
+gene_wins=$win_dir/$gen\_4_TSS_pAS_$win_size\bp.bed.gz
+
+adjust_gene_lengths $sep_0k $win_size $new_genes
 
 make_windows $new_genes "-w $win_size" $gene_wins
 
