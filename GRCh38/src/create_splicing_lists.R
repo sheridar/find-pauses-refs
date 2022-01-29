@@ -105,7 +105,8 @@ get_splice_sites <- function(bed_in, site) {
       .groups = "drop"
     ) %>%
     mutate(name = str_c(name, ";", seq)) %>%
-    select(all_of(colnames(bed_in)))
+    select(all_of(colnames(bed_in))) %>%
+    arrange(chrom, start)
   
   res
 }
@@ -186,13 +187,15 @@ exs_ins_seqs <- exs_ins %>%
 # Create exon bed file
 exs <- exs_ins_seqs %>%
   select(-c(in_start, in_end, in_name)) %>%
-  rename("name" = ex_name)
+  rename("name" = ex_name) %>%
+  arrange(chrom, start)
 
 # Create intron bed file
 ins <- exs_ins_seqs %>%
   select(-c(start, end, ex_name)) %>%
   rename("start" = in_start, "end" = in_end, "name" = in_name) %>%
-  filter(!is.na(start))
+  filter(!is.na(start)) %>%
+  arrange(chrom, start)
 
 # Collapse introns with the same coordinates into a single row
 # The same intron can be associated with multiple transcript IDs
@@ -219,7 +222,8 @@ ins_filt <- ins %>%
     score = min(score),
     .groups = "drop"
   ) %>%
-  select(all_of(colnames(ins)))
+  select(all_of(colnames(ins))) %>%
+  arrange(chrom, start)
 
 # Create splice site bed files
 ss5 <- ins_filt %>%
