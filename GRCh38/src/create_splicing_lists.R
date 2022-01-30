@@ -20,6 +20,10 @@ print(opts)
 # FUNCTIONS ----
 
 # Function to add gene names to bed files
+# * gene names and coordinates present in name come from provided gene list
+# * note that coordinates in master gene list have been adjusted based on signal
+# * this will cause some gene coordinates in gene list to differ from GTF
+# * this will also cause some exons to have coordinates upstream of TSS
 add_names <- function(bed_in) {
   res <- bed_in %>%
     separate(name, sep = ";", into = c("transcript", "gene_id")) %>%
