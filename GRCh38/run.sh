@@ -42,10 +42,10 @@ source $src_dir/create_base_lists.sh
 
 # Create gene region bed files
 source $src_dir/create_gene_regions.sh
-
+# 
 # Create gene window bed files
 source $src_dir/create_gene_windows.sh
-
+ 
 # Create splicing bed files
 source $src_dir/create_splicing_lists.sh
 

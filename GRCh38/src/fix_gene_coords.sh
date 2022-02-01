@@ -8,9 +8,21 @@ mkdir -p $base_gene_dir
 
 
 
+# Filter GTF file to only include high confidence annotations
+gtf="$gtf_dir/$spec.$gen.$rel.gtf"
+gtf_filt="$base_dir/${gen}_filt.gtf"
+
+if [ ! -s "$gtf_filt" ]
+then
+    cat "$gtf" \
+        | awk -v FS="\t" -v OFS="\t" \
+            '$9 ~ "transcript_support_level \"1\"" || $9 ~ "transcript_support_level \"1 " || $9 !~ "transcript_support_level"' \
+        > "$gtf_filt"
+fi
+
+
 # Created base gene and transcript lists from gtf
 # need to subtract 1 from start position since gtf start is 1-based
-gtf=$gtf_dir/$spec.$gen.$rel.gtf
 gtf_genes=$base_gene_dir/$gen\_genes.bed.gz
 trns=$base_gene_dir/$gen\_transcripts.bed.gz
 
@@ -33,7 +45,7 @@ g_tss=$base_gene_dir/$gen\_genes_TSSs.bed.gz
 t_tss=$base_gene_dir/$gen\_transcripts_TSSs.bed.gz
 sz=300
 
-if [[ ! -s $t_tss ]]
+if [ ! -s $t_tss ]
 then
     zcat $gtf_genes \
         | awk -v OFS="\t" '{$10 = $2; $11 = $3; print}' \
@@ -56,7 +68,7 @@ fi
 reads_from=$reads_dir/$reads_file
 reads=$base_gene_dir/$reads_file
 
-if [[ ! -s $reads ]]
+if [ ! -s $reads ]
 then
     rsync $reads_from $reads
 fi
@@ -66,7 +78,7 @@ fi
 g_counts=$base_gene_dir/$gen\_genes_counts.bed.gz
 t_counts=$base_gene_dir/$gen\_transcripts_counts.bed.gz
 
-if [[ ! -s $t_counts ]]
+if [ ! -s $t_counts ]
 then
     zcat $reads \
         | bedtools intersect -a $g_tss -b - -sorted -wa -c -s \
@@ -85,7 +97,7 @@ fi
 # Join transcript and gene TSS counts
 g_join=$base_gene_dir/$gen\_genes_join.bed.gz
 
-if [[ ! -s $g_join ]]
+if [ ! -s $g_join ]
 then
     g_tmp=$(mktemp genes.XXXXX)
     t_tmp=$(mktemp trns.XXXXX)
@@ -113,7 +125,7 @@ fi
 # start
 genes=$base_dir/$gen\_HCT116_genes.bed.gz
 
-if [[ ! -s $genes ]]
+if [ ! -s $genes ]
 then
     zcat $g_join \
         | sort -k1,1 -k15,15n \
