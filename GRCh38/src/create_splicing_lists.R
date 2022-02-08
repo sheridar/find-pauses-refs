@@ -46,8 +46,9 @@ add_names <- function(bed_in) {
       in_start,   in_end,    in_name,
       ex_name,    score,     strand,
       symbol,     gene_id,   gene_name,
-      transcript, ex_coords, in_coords,
-      ex_len,     in_len,    biotype
+      gene_start, gene_end,  transcript,
+      ex_coords,  in_coords, ex_len,
+      in_len,     biotype
     )
   
   res
@@ -128,7 +129,12 @@ clmns <- c(
 
 genes <- opts$genes %>%
   read_tsv(col_names = clmns) %>%
-  select(name, gene_id, gene_name, biotype)
+  select(
+    gene_start = start,
+    gene_end = end,
+    name, gene_id,
+    gene_name, biotype
+  )
 
 # Load chromosome sizes file
 sizes <- read_genome(opts$sizes)
