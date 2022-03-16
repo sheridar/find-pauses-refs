@@ -107,7 +107,7 @@ then
         > $g_tmp
     
     zcat $t_counts \
-        | cut -f 2,3,7,10 \
+        | awk -v FS="\t" -v OFS="\t" '{print $2, $3, $7, $NF}' \
         | sort -k3,3 \
         > $t_tmp
     
