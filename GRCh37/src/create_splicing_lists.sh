@@ -8,19 +8,6 @@ module load R/4.0.3
 
 
 
-# Filtered GTF file to only include high confidence annotations
-gtf="$gtf_dir/$spec.$gen.$rel.gtf"
-gtf_filt="$splice_dir/${gen}_filt.gtf"
-
-if [ ! -s "$gtf_filt" ]
-then
-    cat "$gtf" \
-        | awk -v FS="\t" -v OFS="\t" \
-            '$9 ~ "transcript_support_level \"1\"" || $9 !~ "transcript_support_level"' \
-        > "$gtf_filt"
-fi
-
-
 # Create GenePred table from GTF
 pred="$splice_dir/${gen}_pred.tsv"
 pred_bed="$splice_dir/${gen}_pred.bed"
@@ -29,7 +16,7 @@ if [ ! -s "$pred_bed" ]
 then
     tmp="$(mktemp tmp.XXXXX)"
 
-    gtfToGenePred -genePredExt "$gtf_filt" "$tmp"
+    gtfToGenePred -genePredExt "$gtf" "$tmp"
     
     cat "$tmp" \
         | awk -v OFS="\t" '{
@@ -102,6 +89,7 @@ do
 
         zcat "$tmp" \
             | cut -f 1-6 \
+            | gzip \
             > "$sl_2"
 
         rm "$tmp"

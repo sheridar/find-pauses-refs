@@ -39,7 +39,7 @@ get_closest() {
     then
         ncol=$(zcat -f $in_bed |  awk '$NR == 1 {print NF}')
 
-        bedtools closest -a $in_bed -b $in_bed -k 2 -d $args \
+        bedtools closest -a $in_bed -b $in_bed $args \
             | awk -v dist=$dist '$NF != 0 && $NF >= dist' \
             | cut -f1-$ncol \
             | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
