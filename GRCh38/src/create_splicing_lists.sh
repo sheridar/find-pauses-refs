@@ -89,6 +89,7 @@ do
 
         zcat "$tmp" \
             | cut -f 1-6 \
+            | gzip \
             > "$sl_2"
 
         rm "$tmp"
