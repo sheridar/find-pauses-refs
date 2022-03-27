@@ -26,8 +26,8 @@ chrom_sizes=$fa_dir/$spec.$gen.dna.primary_assembly.UCSC.fa.fai
 
 # Files for identifying expressed isoforms to use for gene start coordinate
 reads_dir=bens_data
-fwd_bg=Xrn2_WT_R2_CTD_mnet_220215_fw.bedGraph.gz
-rev_bg=Xrn2_WT_R2_CTD_mnet_220215_rev.bedGraph.gz
+fwd_bg=Xrn2_WT_R2_CTD_mnet_220215_5fw.bedGraph.gz
+rev_bg=Xrn2_WT_R2_CTD_mnet_220215_5rev.bedGraph.gz
 genes=$base_dir/$gen\_HEK292_genes.bed.gz
 
 mkdir -p $list_dir/logs
