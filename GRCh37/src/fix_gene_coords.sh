@@ -81,12 +81,14 @@ t_counts=$base_gene_dir/$gen\_transcripts_counts.bed.gz
 if [ ! -s $t_counts ]
 then
     zcat $reads \
+        | sort -k1,1 -k2,2n \
         | bedtools intersect -a $g_tss -b - -sorted -wa -c -s \
         | sort -k1,1 -k2,2n \
         | gzip \
         > $g_counts
     
     zcat $reads \
+        | sort -k1,1 -k2,2n \
         | bedtools intersect -a $t_tss -b - -sorted -wa -c -s \
         | sort -k1,1 -k2,2n \
         | gzip \
@@ -123,8 +125,6 @@ fi
 # for a new start coordinate to be used, the signal within 300 bp must be
 # greater than the signal within the same region for the original gene
 # start
-genes=$base_dir/$gen\_HCT116_genes.bed.gz
-
 if [ ! -s $genes ]
 then
     zcat $g_join \
