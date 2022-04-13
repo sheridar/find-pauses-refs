@@ -9,8 +9,6 @@ mkdir -p $base_gene_dir
 
 
 # Filter GTF file to only include high confidence annotations
-# this does not filter anything for hg19 since there is no
-# transcript_support_level field in the gtf
 gtf="$gtf_dir/$spec.$gen.$rel.gtf"
 gtf_filt="$base_dir/${gen}_filt.gtf"
 
@@ -66,84 +64,33 @@ then
 fi
 
 
-# Link bigwigs
-fwd=$base_gene_dir/$fwd_bg
-rev=$base_gene_dir/$rev_bg
+# Copy reads bed file
+reads_from=$reads_dir/$reads_file
+reads=$base_gene_dir/$reads_file
 
-if [ ! -s $rev ]
+if [ ! -s $reads ]
 then
-    ln -s $(realpath $reads_dir/$fwd_bg) $fwd
-    ln -s $(realpath $reads_dir/$rev_bg) $rev
+    rsync $reads_from $reads
 fi
 
 
 # Count reads for each gene and transcript TSS region
 g_counts=$base_gene_dir/$gen\_genes_counts.bed.gz
 t_counts=$base_gene_dir/$gen\_transcripts_counts.bed.gz
-g_fwd=$base_gene_dir/$gen\_genes_TSSs_fw.bed.gz
-g_rev=$base_gene_dir/$gen\_genes_TSSs_rev.bed.gz
-
-sum_counts() {
-    local genes=$1
-    local strand=$2
-    local bedg=$3
-    local out=$4
-
-    local tmp_genes=$(mktemp tmp.XXXXX)
-
-    zcat $genes \
-        | awk -v str=$strand '$6 == str' \
-        > $tmp_genes
- 
-    zcat $bedg \
-        | awk -v FS="\t" -v OFS="\t" '($4 > 0) {
-            len = $3 - $2;
-            $4 = $4 * len;
-            print
-        }' \
-        | sort -k1,1 -k2,2n \
-        | bedtools map -a $tmp_genes -b - -c 4 -o sum -null 0 \
-        >> $out
-
-    rm $tmp_genes
-}
 
 if [ ! -s $t_counts ]
 then
-    declare -A s_dict
-
-    s_dict[$fwd]='+'
-    s_dict[$rev]='-'
-
-    g_tmp=$(mktemp g.XXXXX)
-    t_tmp=$(mktemp t.XXXXX)
-
-    for s in ${!s_dict[*]}
-    do
-        sum_counts \
-            $g_tss \
-            ${s_dict[$s]} \
-            $s \
-            $g_tmp
-
-        sum_counts \
-            $t_tss \
-            ${s_dict[$s]} \
-            $s \
-            $t_tmp
-    done
-
-    cat $g_tmp \
+    zcat $reads \
+        | bedtools intersect -a $g_tss -b - -sorted -wa -c -s \
         | sort -k1,1 -k2,2n \
         | gzip \
         > $g_counts
-
-    cat $t_tmp \
+    
+    zcat $reads \
+        | bedtools intersect -a $t_tss -b - -sorted -wa -c -s \
         | sort -k1,1 -k2,2n \
         | gzip \
         > $t_counts
-
-    rm $g_tmp $t_tmp
 fi
 
 
@@ -152,8 +99,8 @@ g_join=$base_gene_dir/$gen\_genes_join.bed.gz
 
 if [ ! -s $g_join ]
 then
-    g_tmp=$(mktemp g.XXXXX)
-    t_tmp=$(mktemp t.XXXXX)
+    g_tmp=$(mktemp genes.XXXXX)
+    t_tmp=$(mktemp trns.XXXXX)
 
     zcat $g_counts \
         | sort -k 7,7 \
@@ -168,7 +115,7 @@ then
         | gzip \
         > $g_join
 
-    rm $g_tmp $t_tmp
+    rm "$g_tmp" "$t_tmp"
 fi
 
 
@@ -176,6 +123,8 @@ fi
 # for a new start coordinate to be used, the signal within 300 bp must be
 # greater than the signal within the same region for the original gene
 # start
+genes=$base_dir/$gen\_HCT116_genes.bed.gz
+
 if [ ! -s $genes ]
 then
     zcat $g_join \
