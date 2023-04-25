@@ -217,7 +217,6 @@ grps <- c(
   "end",       "name",
   "strand",    "symbol",
   "gene_id",   "gene_name",
-  "gene_start", "gene_end",
   "in_coords", "in_len",
   "biotype",   "seq"
 )
@@ -233,7 +232,7 @@ ins_filt <- ins %>%
     score = min(score),
     .groups = "drop"
   ) %>%
-  select(all_of(colnames(ins))) %>%
+  select(any_of(colnames(ins))) %>% 
   arrange(chrom, start)
 
 # Create splice site bed files
