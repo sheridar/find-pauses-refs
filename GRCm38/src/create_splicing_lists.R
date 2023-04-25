@@ -217,6 +217,7 @@ grps <- c(
   "end",       "name",
   "strand",    "symbol",
   "gene_id",   "gene_name",
+  "gene_start", "gene_end",
   "in_coords", "in_len",
   "biotype",   "seq"
 )
