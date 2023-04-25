@@ -3,36 +3,47 @@
 module load bedtools
 
 
-
 # Function to filter gtf
-filter_gtf() {
+filter_genes() {
     local in_bed=$1
     local filt="$2"
     local out_bed=$3
 
     if [ ! -s $out_bed ]
     then
-        cat $in_bed \
-            | awk -v filt="$filt" '$8 == filt' \
-            | bedtools sort \
+        zcat $in_bed \
+            | awk -v filt="$filt" '$9 == filt' \
+            | sort -k1,1 -k2,2n \
             | cut -f 1-6 \
+            | gzip \
             > $out_bed
     fi
 }
 
 
 # Function to run bedtools closest
+# A distance of 0 indicates overlap
 get_closest() {
     local in_bed=$1
     local dist=$2
     local out_bed=$3
 
+    local args='-k 2 -d'
+
+    if [[ $# > 3 ]]
+    then
+        local args="$args $4"
+    fi
+
     if [ ! -s $out_bed ]
-    then 
-        bedtools closest -a $in_bed -b $in_bed -k 2 -d \
-            | awk -v dist=$dist '$13 != 0 && $13 >= dist' \
-            | cut -f1-6 \
+    then
+        ncol=$(zcat -f $in_bed |  awk '$NR == 1 {print NF}')
+
+        bedtools closest -a $in_bed -b $in_bed $args \
+            | awk -v dist=$dist '$NF != 0 && $NF >= dist' \
+            | cut -f1-$ncol \
             | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
+            | gzip \
             > $out_bed
     fi
 }
@@ -48,9 +59,10 @@ bedtools_slop() {
 
     if [ ! -s $out_bed ]
     then
-        cat $bed \
+        zcat -f $bed \
             | bedtools slop -s -i - -g $chrom_sizes -l $left -r $right \
             | sort -k1,1 -k2,2n \
+            | gzip \
             > $out_bed
     fi
 }
@@ -74,7 +86,7 @@ make_windows() {
         cat $tmp_1 \
             | awk -v strand=$strand '$6 == strand' \
             | bedtools makewindows -i srcwinnum -b - $num $flags \
-            | awk -v OFS="\t" -v strand=$strand '{ gsub("*_", "\t", $4); print $0, strand }' \
+            | awk -v OFS="\t" -v strand=$strand '{gsub("\*_", "\t", $4); print $0, strand}' \
             >> $tmp_2 
     }
 
@@ -83,7 +95,7 @@ make_windows() {
         local tmp_1=$(mktemp tmp_1.XXXXX)
         local tmp_2=$(mktemp tmp_2.XXXXX)
 
-        cat $bed \
+        zcat $bed \
             | awk -v OFS="\t" '{ $4 = $4"*"; print }' \
             | sort -k1,1 -k2,2n \
             > $tmp_1
@@ -93,6 +105,7 @@ make_windows() {
 
         cat $tmp_2 \
             | sort -k1,1 -k2,2n \
+            | gzip \
             > $out_bed
 
         rm $tmp_1 $tmp_2
