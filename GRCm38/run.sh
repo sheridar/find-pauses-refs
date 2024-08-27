@@ -26,8 +26,8 @@ chrom_sizes=$fa_dir/$spec.$gen.dna.primary_assembly.UCSC.fa.fai
 
 # Files for identifying expressed isoforms to use for gene start coordinate
 # DID NOT ADJUST START COORDINATES
-#reads_dir=/beevol/home/sheridanr/Projects/Fong_projects/fong-spt5/results/NF_CB33plusTMP_mNETseq_QIAseq
-#reads_file=NF_CB33plusTMP_mNETseq_QIAseq_shift.bed.gz
+reads_dir=/beevol/home/sheridanr/Projects/Fong_projects/fong-aging/results/DB_mouseLiver1_CTD_mNetseq
+reads_file=DB_mouseLiver1_CTD_mNetseq.bam
 
 mkdir -p $list_dir/logs
 
@@ -43,7 +43,7 @@ source $src_dir/create_base_lists.sh
 
 # Create gene region bed files
 source $src_dir/create_gene_regions.sh
-# 
+ 
 # Create gene window bed files
 source $src_dir/create_gene_windows.sh
  

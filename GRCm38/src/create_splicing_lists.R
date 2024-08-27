@@ -247,20 +247,17 @@ ss3 <- ins_filt %>%
 # Write bed files
 exs %>%
   write_tsv(
-    str_c(opts$out, "/", opts$prefix, "_exons.bed.gz"),
-    col_names = FALSE
+    str_c(opts$out, "/", opts$prefix, "_exons.bed.gz")
   )
 
 ins %>%
   write_tsv(
-    str_c(opts$out, "/", opts$prefix, "_introns.bed.gz"),
-    col_names = FALSE
+    str_c(opts$out, "/", opts$prefix, "_introns.bed.gz")
   )
 
 ins_filt %>%
   write_tsv(
-    str_c(opts$out, "/", opts$prefix, "_introns_filt.bed.gz"),
-    col_names = FALSE
+    str_c(opts$out, "/", opts$prefix, "_introns_filt.bed.gz")
   )
 
 ss5 %>%

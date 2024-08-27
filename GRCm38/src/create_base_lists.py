@@ -23,6 +23,9 @@ def fetch_genes(gtf_in, feat):
             g_name = nm_id + "|" + sym
             g_name = chrom + ":" + start + "-" + end + strand + ";" + g_name
 
+            if supp == '':
+                supp = 'NA'
+
             print(
                 "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" %
                 (chrom, start, end, g_name, ".", strand, g_id, sym, g_type, t_id, supp)
