@@ -85,19 +85,12 @@ WINDOWS:
 SUPPORT_LEVEL:
     "empty"
 
-# Create a GTF file that only includes transcripts with support level 1, or
-# without a support level (base_lists/GENOME_filt.gtf). This file is not used
-# to create the gene lists.
-FILTERED_GTF:
-    false
-
 # Include the gene start and end coordinates as columns 10-11 in the exon and
 # intron bed files (these files then have 18 columns instead of 16)
 EXON_INTRON_GENE_COORDS:
     false
 
-# Include column names as the first line of the exon, intron, and filtered
-# intron bed files
+# Include column names as the first line of the exon and intron bed files
 EXON_INTRON_HEADER:
     false
 

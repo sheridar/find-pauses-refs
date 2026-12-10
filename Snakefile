@@ -107,7 +107,6 @@ WINDOWS = read_table(WINDOWS_TABLE, 4)
 # Other settings
 GENES_NAME    = get_config("ADJUSTED_GENES_NAME", "genes_fixed")
 SUPPORT_LEVEL = get_config("SUPPORT_LEVEL", "NA")
-FILTERED_GTF  = as_flag(get_config("FILTERED_GTF", False))
 GENE_COORDS   = as_flag(get_config("EXON_INTRON_GENE_COORDS", False))
 HEADER        = as_flag(get_config("EXON_INTRON_HEADER", False))
 SORT_LOCALE   = get_config("SORT_LOCALE", "en_US.UTF-8")
@@ -171,8 +170,6 @@ BASE_GENE_FILES = expand(
 
 GENES = out_path("base_lists", GENES_NAME)
 
-GTF_FILT = out_path("base_lists", "filt", ".gtf")
-
 # Base lists
 GENES_BED = out_path("base_lists", "4_TSS_pAS")
 SEP_0K    = out_path("base_lists", "0ksep")
@@ -182,7 +179,7 @@ PASS      = out_path("base_lists", "pASs")
 BASE_LISTS = [GENES_BED, SEP_0K, TSSS, PASS] + [
     out_path("base_lists", nm) for nm in [
         "1klong", "snoRNAs", "snRNAs", "miRNAs", "rRNAs",
-        "1ksep",  "2ksep",   "3ksep",  "5ksep"
+        "1ksep",  "2ksep",   "5ksep"
     ]
 ]
 
@@ -232,9 +229,9 @@ SPLICING_FILES = [
     out_path("splicing_lists", "pred", ".bed")
 ] + [
     out_path("splicing_lists", nm) for nm in [
-        "exons",   "introns",  "introns_filt",
-        "5ss",     "3ss",      "5ss_all",      "3ss_all",
-        "5ss_2bp", "3ss_2bp",  "5ss_50bp",     "3ss_50bp",
+        "exons",   "introns",
+        "5ss",     "3ss",      "5ss_all",  "3ss_all",
+        "5ss_2bp", "3ss_2bp",  "5ss_50bp", "3ss_50bp",
         "5ss_50bp_1bp",        "3ss_50bp_1bp"
     ]
 ]
@@ -246,7 +243,6 @@ rule all:
     input:
         BASE_GENE_FILES,
         GENES,
-        GTF_FILT if FILTERED_GTF == "true" else [],
         BASE_LISTS,
         list(REGION_FILES.values()),
         WINDOW_FILES,
@@ -281,25 +277,6 @@ rule gene_starts:
     shell:
         "{params.env} export threads={threads}; "
         "bash {SRC}/fix_gene_coords.sh > {log} 2>&1"
-
-
-# Filter GTF to only include high confidence annotations
-# this file is only created when FILTERED_GTF is set in the config
-rule filtered_gtf:
-    input:
-        gtf     = GTF,
-        scripts = scripts("filter_gtf.sh")
-    output:
-        GTF_FILT
-    params:
-        env = shell_env(gtf = GTF),
-        md5 = digest(*scripts("filter_gtf.sh"))
-    resources:
-        mem_gb = 2
-    log:
-        os.path.join(LOGS, "filtered_gtf.log")
-    shell:
-        "{params.env} bash {SRC}/filter_gtf.sh > {log} 2>&1"
 
 
 # Create base gene lists

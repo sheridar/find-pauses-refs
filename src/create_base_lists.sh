@@ -40,13 +40,11 @@ filter_genes $genes rRNA   $rRNAs
 # Identified well separated genes 
 sep_1k=$base_dir/$gen\_1ksep.bed.gz
 sep_2k=$base_dir/$gen\_2ksep.bed.gz
-sep_3k=$base_dir/$gen\_3ksep.bed.gz
 sep_5k=$base_dir/$gen\_5ksep.bed.gz
 
 get_closest $genes_bed 0    $sep_0k
 get_closest $genes_bed 1000 $sep_1k
 get_closest $genes_bed 2000 $sep_2k
-get_closest $genes_bed 3000 $sep_3k
 get_closest $genes_bed 5000 $sep_5k
 
 

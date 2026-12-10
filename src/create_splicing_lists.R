@@ -11,7 +11,7 @@ doc <- "Usage: create_splicing_lists.R [--help] [--fa FASTA] [--sizes SIZES] [--
 -o --out OUT          output directory
 -r --prefix PREFIX    output file prefix
 --gene_coords         include gene start and end coordinates as columns in the exon and intron bed files
---header              include column names in the exon, intron, and filtered intron bed files
+--header              include column names in the exon and intron bed files
 -h --help             display this help message"
 
 opts <- docopt(doc)
@@ -324,12 +324,6 @@ exs %>%
 ins %>%
   write_tsv(
     str_c(opts$out, "/", opts$prefix, "_introns.bed.gz"),
-    col_names = opts$header
-  )
-
-ins_filt %>%
-  write_tsv(
-    str_c(opts$out, "/", opts$prefix, "_introns_filt.bed.gz"),
     col_names = opts$header
   )
 

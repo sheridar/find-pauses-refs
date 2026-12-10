@@ -8,8 +8,8 @@
 #                chromosome names must match the names in the gene lists
 #   gene_coords  'true' to include the gene start and end coordinates as
 #                columns in the exon and intron bed files
-#   header       'true' to include column names in the exon, intron, and
-#                filtered intron bed files
+#   header       'true' to include column names in the exon and intron bed
+#                files
 
 source "$src_dir/common.sh"
 

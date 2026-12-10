@@ -19,15 +19,9 @@
 5_+300bp_+500bp	TSSs	-300	499
 5_+300bp_+1kb	TSSs	-300	999
 5_+500bp_+1kb	TSSs	-500	999
-5_TSS_+1kb	TSSs	0	999
-5_TSS_+2kb	TSSs	0	1999
-5_TSS_+5kb	TSSs	0	4999
-5_TSS_+20kb	TSSs	0	19999
 5_-2kb_+2kb	TSSs	2000	1999
 5_-5kb_+5kb	TSSs	5000	4999
-5_+500bp_+100kb	TSSs	-500	99999
 5_-5kb_+60kb	TSSs	5000	59999
-5_TSS_+50kb	TSSs	0	49999
 5_TSS_+100kb	TSSs	0	99999
 #
 # Gene body regions
@@ -43,19 +37,12 @@
 4_+1kb_-3kb	genes	-1000	-3000
 4_+2kb_-3kb	genes	-2000	-3000
 #
-# THESE COORDINATES ARE OFF BY ONE
-4_+500bp_-500bp	genes	-500	-501
-#
 # Regions around the pAS
 3_-5kb_+5kb	pASs	4999	5000
 3_pAS_+500bp	pASs	-1	500
-3_pAS_+1kb	pASs	-1	1000
 3_pAS_+2kb	pASs	-1	2000
 3_pAS_+3kb	pASs	-1	3000
-3_pAS_+4kb	pASs	-1	4000
 3_pAS_+5kb	pASs	-1	5000
 3_-500bp_pAS	pASs	499	0
 3_-2kb_pAS	pASs	1999	0
 3_-3kb_pAS	pASs	2999	0
-3_-4kb_pAS	pASs	3999	0
-3_-5kb_pAS	pASs	4999	0
