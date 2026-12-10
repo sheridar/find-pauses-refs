@@ -266,8 +266,3 @@ used when the sequence is not available.
   for sorting. When the lists are used with programs that require sorted
   input (e.g. `bedtools intersect -sorted`), the other files must be sorted
   with the same locale.
-* `GRCh37` and `BDGP6` contain the scripts that were used to create lists for
-  these genomes with an earlier version of the workflow. These are not
-  maintained and are not used by this workflow.
-* `extras/CHECK_MODIFIED_TSSs.Rmd` summarizes the genes that have adjusted
-  start coordinates.
