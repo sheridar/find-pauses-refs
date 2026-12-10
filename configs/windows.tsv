@@ -1,0 +1,57 @@
+# Gene windows
+# * Each line creates the file gene_windows/<genome>_<name>.bed.gz
+# * source is the bed file that is divided into windows:
+#     <region>       a region from regions.tsv (gene_regions/<genome>_<region>.bed.gz)
+#     genes          protein coding genes >=1 kb (base_lists/<genome>_4_TSS_pAS.bed.gz)
+#     0ksep_lengths  non-overlapping genes (base_lists/<genome>_0ksep.bed.gz) with
+#                    the 3' end trimmed so the gene length is divisible by the
+#                    window size, if the coordinates are not adjusted there
+#                    will be a window at the end of the gene that is smaller
+#                    than the window size. The trimmed genes are saved as
+#                    gene_windows/<genome>_<size>bp_lengths.bed.gz
+# * option and size are passed to bedtools makewindows, -w for windows of a
+#   fixed size in bp, -n for a fixed number of windows. 0ksep_lengths can only
+#   be used with -w.
+# * Lines starting with # are ignored, columns are separated by tabs.
+#
+# name	source	option	size
+#
+# 1000 10bp windows for the region +/-5kb around the TSS
+5_-5kb_+5kb_10bp	5_-5kb_+5kb	-w	10
+# 400 10bp windows for the region +/-2kb around the TSS
+5_-2kb_+2kb_10bp	5_-2kb_+2kb	-w	10
+# 200 50bp windows for the region +/-5kb around the TSS
+5_-5kb_+5kb_50bp	5_-5kb_+5kb	-w	50
+# 100 100bp windows for the region +/-5kb around the TSS
+5_-5kb_+5kb_100bp	5_-5kb_+5kb	-w	100
+# 50 200bp windows for the region +/-5kb around the TSS
+5_-5kb_+5kb_200bp	5_-5kb_+5kb	-w	200
+# 199 500bp windows for the region from +500bp to +100kb downstream of the TSS
+5_+500bp_+100kb_500bp	5_+500bp_+100kb	-w	500
+# 650 100bp windows for the region from -5kb to +60kb downstream of the TSS
+5_-5kb_+60kb_100bp	5_-5kb_+60kb	-w	100
+# 200 500bp windows for the region from the TSS to +100kb downstream of the TSS
+5_TSS_+100kb_500bp	5_TSS_+100kb	-w	500
+# 500 200bp windows for the region from the TSS to +100kb downstream of the TSS
+5_TSS_+100kb_200bp	5_TSS_+100kb	-w	200
+# 250 200bp windows for the region from the TSS to +50kb downstream of the TSS
+5_TSS_+50kb_200bp	5_TSS_+50kb	-w	200
+# 100 1kb windows for the region from the TSS to +100kb downstream of the TSS
+5_TSS_+100kb_1kb	5_TSS_+100kb	-w	1000
+#
+# Windows for the entire gene, for non-overlapping genes
+4_TSS_pAS_200bp	0ksep_lengths	-w	200
+4_TSS_pAS_20bp	0ksep_lengths	-w	20
+#
+# 40 windows of variable length for the region from +500bp downstream of the
+# TSS to -500bp upstream of the pAS
+4_+500bp_-500bp_40w	4_+500bp_-500bp	-n	40
+# 30 windows of variable length for the region from the TSS to the pAS
+4_TSS_pAS_30w	genes	-n	30
+#
+# 100 100bp windows for the region +/-5kb around the pAS
+3_-5kb_+5kb_100bp	3_-5kb_+5kb	-w	100
+# 200 50bp windows for the region +/-5kb around the pAS
+3_-5kb_+5kb_50bp	3_-5kb_+5kb	-w	50
+# 50 200bp windows for the region +/-5kb around the pAS
+3_-5kb_+5kb_200bp	3_-5kb_+5kb	-w	200

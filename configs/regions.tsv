@@ -1,0 +1,61 @@
+# Gene regions
+# * Each line creates the file gene_regions/<genome>_<name>.bed.gz
+# * source is the bed file the region is created from:
+#     TSSs   1 bp intervals for the start of each gene (base_lists/<genome>_TSSs.bed.gz)
+#     genes  protein coding genes >=1 kb (base_lists/<genome>_4_TSS_pAS.bed.gz)
+#     pASs   1 bp intervals for the end of each gene (base_lists/<genome>_pASs.bed.gz)
+# * left and right are the number of bases added upstream and downstream of
+#   the interval (bedtools slop -s -l left -r right), negative values remove
+#   bases. Genes that are too short to contain the region are not included.
+# * Lines starting with # are ignored, columns are separated by tabs.
+#
+# name	source	left	right
+#
+# Regions around the TSS
+5_TSS_+100bp	TSSs	0	99
+5_TSS_+300bp	TSSs	0	299
+5_TSS_+500bp	TSSs	0	499
+5_+100bp_+300bp	TSSs	-100	299
+5_+300bp_+500bp	TSSs	-300	499
+5_+300bp_+1kb	TSSs	-300	999
+5_+500bp_+1kb	TSSs	-500	999
+5_TSS_+1kb	TSSs	0	999
+5_TSS_+2kb	TSSs	0	1999
+5_TSS_+5kb	TSSs	0	4999
+5_TSS_+20kb	TSSs	0	19999
+5_-2kb_+2kb	TSSs	2000	1999
+5_-5kb_+5kb	TSSs	5000	4999
+5_+500bp_+100kb	TSSs	-500	99999
+5_-5kb_+60kb	TSSs	5000	59999
+5_TSS_+50kb	TSSs	0	49999
+5_TSS_+100kb	TSSs	0	99999
+#
+# Gene body regions
+4_+100bp_pAS	genes	-100	0
+4_+300bp_pAS	genes	-300	0
+4_+500bp_pAS	genes	-500	0
+4_TSS_+5kb	genes	0	5000
+4_-5kb_+5kb	genes	5000	5000
+4_+1kb_pAS	genes	-1000	0
+4_+2kb_pAS	genes	-2000	0
+4_+1kb_-2kb	genes	-1000	-2000
+4_+2kb_-2kb	genes	-2000	-2000
+4_+1kb_-3kb	genes	-1000	-3000
+4_+2kb_-3kb	genes	-2000	-3000
+#
+# THESE COORDINATES ARE OFF BY ONE
+4_+500bp_-500bp	genes	-500	-501
+#
+# Regions around the pAS
+3_-5kb_+5kb	pASs	4999	5000
+3_pAS_+500bp	pASs	-1	500
+3_pAS_+1kb	pASs	-1	1000
+3_pAS_+2kb	pASs	-1	2000
+3_pAS_+3kb	pASs	-1	3000
+3_pAS_+4kb	pASs	-1	4000
+3_pAS_+5kb	pASs	-1	5000
+3_-500bp_pAS	pASs	499	0
+3_-2kb_pAS	pASs	1999	0
+3_-3kb_pAS	pASs	2999	0
+3_-4kb_pAS	pASs	3999	0
+3_-5kb_pAS	pASs	4999	0

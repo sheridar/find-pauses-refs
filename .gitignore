@@ -1,0 +1,19 @@
+# Snakemake
+.snakemake/
+
+# Gene lists and input files, these are not kept in the repository
+/results/
+/resources/
+/inputs/
+/GRCh38/
+/GRCm38/
+
+# Files created when running the workflow on a cluster
+/logs/
+*.simg
+*.sif
+
+# R and editors
+.Rhistory
+.Rproj.user/
+.DS_Store
