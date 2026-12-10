@@ -27,17 +27,10 @@ get_closest() {
     local dist=$2
     local out_bed=$3
 
-    local args='-k 2 -d'
-
-    if [[ $# > 3 ]]
-    then
-        local args="$args $4"
-    fi
-
     # Only keep the columns present in the input file
     ncol=$(zcat -f $in_bed | awk -v FS="\t" 'NR == 1 {print NF}')
 
-    bedtools closest -a $in_bed -b $in_bed $args \
+    bedtools closest -a $in_bed -b $in_bed -k 2 -d \
         | awk -v dist=$dist '$NF != 0 && $NF >= dist' \
         | cut -f1-$ncol \
         | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
@@ -116,46 +109,4 @@ make_windows() {
         > $out_bed
 
     rm $tmp_1 $tmp_2
-}
-
-
-# Function to generate 543' bed files
-create_543() {
-    local bed_5=$1
-    local max_win_5=$2
-    local bed_4=$3
-    local tot_win_4=$4
-    local bed_3=$5
-    local min_win_3=$6
-
-    local out_bed=$5
-
-    if [[ $7 != "" ]]
-    then
-        local out_bed=$7
-    fi
-
-    local tmp=$(mktemp -p "$tmp_dir" tmp_543.XXXXX)
-
-    cat $bed_5 \
-        | awk -v max_5=$max_win_5 '$5 <= max_5' \
-        > $tmp
-
-    cat $bed_4 \
-        | awk -v max_5=$max_win_5 -v OFS="\t" '{ $5 = $5 + max_5; print }' \
-        >> $tmp
-
-    if [[ $7 != "" ]]
-    then
-        cat $bed_3 \
-            | awk -v max_5=$max_win_5 -v tot_4=$tot_win_4 -v min_3=$min_win_3 -v OFS="\t" \
-                '( $5 >= min_3 ) { $5 = $5 + ( max_5 + tot_4 - min_3 + 1 ); print }' \
-            >> $tmp
-    fi
-
-    cat $tmp \
-        | sort -k1,1 -k2,2n \
-        > $out_bed
-
-    rm $tmp
 }

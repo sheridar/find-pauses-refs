@@ -10,9 +10,6 @@ set -x
 mkdir -p $base_dir
 
 
-
-#<<=====BASE_LISTS=====
-
 # Filtered for protein coding genes
 genes_filt=$base_dir/$gen\_1klong.bed.gz
 
@@ -39,13 +36,6 @@ filter_genes $genes snRNA  $snRNAs
 filter_genes $genes miRNA  $miRNAs
 filter_genes $genes rRNA   $rRNAs
 
-#=====BASE_LISTS=====
-
-
-
-
-
-#<<=====SEPARATED_GENES=====
 
 # Identified well separated genes 
 sep_1k=$base_dir/$gen\_1ksep.bed.gz
@@ -59,13 +49,6 @@ get_closest $genes_bed 2000 $sep_2k
 get_closest $genes_bed 3000 $sep_3k
 get_closest $genes_bed 5000 $sep_5k
 
-#=====SEPARATED_GENES=====
-
-
-
-
-
-#<<=====TSSs_pASs=====
 
 # Created bed file for TSSs
 zcat $genes_bed \
@@ -83,5 +66,3 @@ zcat $genes_bed \
     | sort -k1,1 -k2,2n \
     | gzip \
     > $pASs
-
-#=====TSSs_pASs=====
