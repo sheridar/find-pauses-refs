@@ -13,26 +13,40 @@ SPECIES:
 ENSEMBL_RELEASE:
     95
 
-# Directory to write the gene lists, the lists are written to
-# OUT_DIR/GENOME/base_lists, gene_regions, gene_windows, splicing_lists
-OUT_DIR:
-    "results"
+# Directory to write the reference files, files are written to
+# REF_DIR/genome/GENOME, bowtie2/GENOME, annotation/GENOME, and
+# gene_lists/GENOME (base_lists, gene_regions, gene_windows, splicing_lists)
+REF_DIR:
+    "refs"
 
 
 # ---- Input files -------------------------------------------------------------
-# Files that already exist are used as they are. Files that do not exist are
-# downloaded from Ensembl (ENSEMBL_RELEASE) and written to the path given here.
+# The GTF and genome sequence are downloaded from Ensembl (ENSEMBL_RELEASE) and
+# checked using these md5 checksums of the compressed files. To use files
+# that are already available, provide the paths with GTF and FASTA, files that
+# exist are used as they are.
 
-# Ensembl GTF file (not compressed)
+GTF_MD5:
+    ""
+
+FASTA_MD5:
+    ""
+
+# Ensembl GTF file (not compressed), the default is
+# REF_DIR/annotation/GENOME/Homo_sapiens.GENOME.95.gtf
 GTF:
-    "resources/GRCh38/Homo_sapiens.GRCh38.95.gtf"
+    ""
 
 # Genome sequence (not compressed) with chr added to the Ensembl sequence
-# names (chr1, chrMT, chrKI270728.1), a fasta index (.fai) must be present in
-# the same directory. The index is used as the chromosome sizes file, set
-# CHROM_SIZES to use a different file.
+# names (chr1, chrMT), a fasta index (.fai) must be present in the same
+# directory. The default is
+# REF_DIR/genome/GENOME/Homo_sapiens.GENOME.dna.primary_assembly.UCSC.fa
 FASTA:
-    "resources/GRCh38/Homo_sapiens.GRCh38.dna.primary_assembly.UCSC.fa"
+    ""
+
+# Create the bowtie2 index (REF_DIR/bowtie2/GENOME/GENOME)
+BOWTIE2_INDEX:
+    true
 
 
 # ---- Gene start coordinates --------------------------------------------------

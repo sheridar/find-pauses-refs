@@ -1,4 +1,4 @@
-# gene_lists
+# find-pauses-gene-lists
 
 This repository contains the workflow used to create the gene lists (bed files
 for genes, gene regions, gene windows, and splice sites) that are used by the
@@ -37,8 +37,8 @@ The workflow is run with [Snakemake](https://snakemake.readthedocs.io)
 container with Singularity/Apptainer, see [Software](#software).
 
 ```bash
-git clone https://github.com/sheridar/gene_lists
-cd gene_lists
+git clone https://github.com/sheridar/find-pauses-gene-lists
+cd find-pauses-gene-lists
 
 snakemake \
     --configfile configs/GRCh38.yaml \
