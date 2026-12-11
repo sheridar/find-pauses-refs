@@ -88,9 +88,12 @@ SIZES   = get_config("CHROM_SIZES", FASTA + ".fai")
 SRC     = os.path.join(workflow.basedir, "src")
 LOGS    = os.path.join(REF_DIR, "logs", GEN)
 
-# Reads, or tables with read counts, used to adjust the gene start coordinates
-READS  = get_config("READS", "")
-COUNTS = get_config("TSS_COUNTS", {})
+# Adjust the gene start coordinates using reads, or tables with read counts.
+# When ADJUST_GENE_STARTS is false the annotated gene coordinates are used and
+# READS and TSS_COUNTS are not needed.
+ADJUST = as_flag(get_config("ADJUST_GENE_STARTS", True))
+READS  = get_config("READS", "") if ADJUST else ""
+COUNTS = get_config("TSS_COUNTS", {}) if ADJUST else {}
 
 COUNTS_GENES = COUNTS.get("genes") or ""
 COUNTS_TRNS  = COUNTS.get("transcripts") or ""
@@ -98,11 +101,15 @@ COUNTS_TRNS  = COUNTS.get("transcripts") or ""
 if READS:
     COUNTS_GENES = COUNTS_TRNS = ""
 
-elif not (COUNTS_GENES and COUNTS_TRNS):
+elif ADJUST and not (COUNTS_GENES and COUNTS_TRNS):
     raise WorkflowError(
         "Either READS, or TSS_COUNTS (genes and transcripts), must be "
-        "provided in the config to adjust the gene start coordinates"
+        "provided in the config to adjust the gene start coordinates, or "
+        "ADJUST_GENE_STARTS must be false"
     )
+
+# Name of the gene list used to create all other lists
+GENES_NAME = "genes_adjusted" if ADJUST else "genes_annotated"
 
 # Tables listing the regions and windows to create
 REGIONS_TABLE = workflow_path(get_config("REGIONS", "configs/regions.tsv"))
@@ -128,7 +135,8 @@ def shell_env(**kwargs):
         "gen":         GEN,
         "out_dir":     OUT,
         "src_dir":     SRC,
-        "chrom_sizes": SIZES
+        "chrom_sizes": SIZES,
+        "genes_list":  GENES_NAME
     }
 
     vals.update(kwargs)
@@ -163,10 +171,10 @@ BASE_GENE_FILES = expand(
         "genes_TSSs",   "transcripts_TSSs",
         "genes_counts", "transcripts_counts",
         "genes_join"
-    ]
+    ] if ADJUST else ["genes", "transcripts"]
 )
 
-GENES = out_path("base_lists", "genes_adjusted")
+GENES = out_path("base_lists", GENES_NAME)
 
 # Base lists
 GENES_BED = out_path("base_lists", "4_TSS_pAS")
@@ -328,7 +336,7 @@ rule gene_starts:
         gtf     = GTF,
         sizes   = SIZES,
         reads   = READS if READS else [],
-        counts  = [COUNTS_GENES, COUNTS_TRNS] if not READS else [],
+        counts  = [COUNTS_GENES, COUNTS_TRNS] if COUNTS_GENES else [],
         scripts = scripts("fix_gene_coords.sh", "create_base_lists.py")
     output:
         BASE_GENE_FILES,
@@ -336,6 +344,7 @@ rule gene_starts:
     params:
         env = shell_env(
             gtf          = GTF,
+            adjust       = str(ADJUST).lower(),
             reads        = READS,
             counts_genes = COUNTS_GENES,
             counts_trns  = COUNTS_TRNS

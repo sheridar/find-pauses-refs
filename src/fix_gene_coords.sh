@@ -4,6 +4,7 @@
 # * The following variables are set by the Snakefile in addition to the
 #   variables listed in common.sh
 #   gtf            Ensembl GTF file
+#   adjust         'false' to use the annotated gene coordinates
 #   reads          bed or bam file with reads used to count TSS signal, leave
 #                  empty to use the count tables instead
 #   counts_genes   table with read counts for gene TSS regions
@@ -44,6 +45,14 @@ python3 $src_dir/create_base_lists.py $gtf 'transcript' \
     | sort -k1,1 -k2,2n \
     | gzip \
     > $trns
+
+
+# Use the annotated gene coordinates when the starts are not adjusted
+if [[ $adjust == 'false' ]]
+then
+    cp $gtf_genes $genes
+    exit 0
+fi
 
 
 # Create bed files for 300 bp downstream of TSS for genes and transcripts

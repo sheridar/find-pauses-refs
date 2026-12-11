@@ -14,6 +14,7 @@ set -o pipefail -o nounset -o errexit
 : "${out_dir:?out_dir is not set}"          # output directory for this genome
 : "${src_dir:?src_dir is not set}"          # directory containing the scripts
 : "${chrom_sizes:?chrom_sizes is not set}"  # chromosome sizes (fasta index)
+: "${genes_list:?genes_list is not set}"    # name of the gene list
 
 
 # Locale
@@ -51,7 +52,7 @@ splice_dir=$out_dir/splicing_lists
 
 
 # Files that are shared between steps
-genes=$base_dir/${gen}_genes_adjusted.bed.gz  # genes with adjusted starts
+genes=$base_dir/${gen}_${genes_list}.bed.gz  # genes_adjusted or genes_annotated
 genes_bed=$base_dir/${gen}_4_TSS_pAS.bed.gz   # protein coding genes >=1 kb
 sep_0k=$base_dir/${gen}_0ksep.bed.gz          # non-overlapping genes
 TSSs=$base_dir/${gen}_TSSs.bed.gz
