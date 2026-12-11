@@ -103,19 +103,6 @@ All steps are run in the container that is listed in the config file
 (`rmsheridan/find-pauses:v1.3.0`), so Snakemake and Singularity/Apptainer are
 the only software needed to run both the pipeline and this workflow.
 
-Three programs that are used to create the lists are not included in versions
-of the container before v1.3.0:
-
-* gtfparse (python package, 1.2.1)
-* gtfToGenePred (UCSC)
-* genePredToBed (UCSC)
-
-`docker/Dockerfile` adds these programs to v1.2.0 of the container.
-
-```bash
-docker build -t rmsheridan/find-pauses:v1.3.0 docker
-```
-
 To run the workflow without a container, leave out `--use-singularity`. The
 following programs must then be installed: bedtools, R (tidyverse, valr,
 docopt), python3 (gtfparse 1.2.1, pandas), gtfToGenePred, genePredToBed,
