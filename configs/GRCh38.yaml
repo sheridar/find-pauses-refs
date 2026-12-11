@@ -1,0 +1,108 @@
+# ==== Config file for the human GRCh38 gene lists =============================
+
+# Genome name, this must be the name of the Ensembl assembly. The name is used
+# as the prefix for all files, and as the name of the output directory.
+GENOME:
+    "GRCh38"
+
+# Species name used by Ensembl
+SPECIES:
+    "Homo_sapiens"
+
+# Ensembl release used for the GTF file
+ENSEMBL_RELEASE:
+    95
+
+# Directory to write the gene lists, the lists are written to
+# OUT_DIR/GENOME/base_lists, gene_regions, gene_windows, splicing_lists
+OUT_DIR:
+    "results"
+
+
+# ---- Input files -------------------------------------------------------------
+# Files that already exist are used as they are. Files that do not exist are
+# downloaded from Ensembl (ENSEMBL_RELEASE) and written to the path given here.
+
+# Ensembl GTF file (not compressed)
+GTF:
+    "resources/GRCh38/Homo_sapiens.GRCh38.95.gtf"
+
+# Genome sequence (not compressed) with chr added to the Ensembl sequence
+# names (chr1, chrMT, chrKI270728.1), a fasta index (.fai) must be present in
+# the same directory. The index is used as the chromosome sizes file, set
+# CHROM_SIZES to use a different file.
+FASTA:
+    "resources/GRCh38/Homo_sapiens.GRCh38.dna.primary_assembly.UCSC.fa"
+
+
+# ---- Gene start coordinates --------------------------------------------------
+# The start of each gene is moved to the transcript start site that has the
+# most reads within 300 bp downstream of the site, when this is greater than
+# the number of reads for the annotated gene start. Provide either READS or
+# TSS_COUNTS, READS is used when both are provided.
+
+# Reads used to count signal at each start site
+# * bed file (can be gzipped) sorted with 'sort -k1,1 -k2,2n' using the locale
+#   SORT_LOCALE, the chromosome names must match the genome sequence
+# * or a bam file, this is converted to a bed file, chr is added to the
+#   chromosome names when it is not present
+READS:
+    ""
+
+# Tables with the number of reads for the gene and transcript start sites
+# * these are the base_gene_files/GENOME_genes_counts.bed.gz and
+#   GENOME_transcripts_counts.bed.gz files from a previous run that used READS
+# * the tables can be used to create the lists without the reads, they can
+#   only be used with the GTF file and the settings they were created with
+# * the files provided here must not be inside the output directory
+TSS_COUNTS:
+    genes:       "inputs/GRCh38/GRCh38_genes_counts.bed.gz"
+    transcripts: "inputs/GRCh38/GRCh38_transcripts_counts.bed.gz"
+
+# Name for the gene list with adjusted start coordinates, the list is saved as
+# base_lists/GENOME_NAME.bed.gz
+ADJUSTED_GENES_NAME:
+    "HCT116_genes"
+
+
+# ---- Regions and windows -----------------------------------------------------
+# Tables listing the gene regions and gene windows to create
+
+REGIONS:
+    "configs/regions.tsv"
+
+WINDOWS:
+    "configs/windows.tsv"
+
+
+# ---- Settings that differ between the human and mouse lists -------------------
+
+# How transcripts that do not have a support level are written in the
+# transcript bed file (base_gene_files/GENOME_transcripts.bed.gz)
+# * "empty", the last column is left empty, the gene bed file
+#   (GENOME_genes.bed.gz) and the transcript TSS regions have 9 columns
+# * "NA", NA is written, the files have 11 columns
+SUPPORT_LEVEL:
+    "empty"
+
+# Include the gene start and end coordinates as columns 10-11 in the exon and
+# intron bed files (these files then have 18 columns instead of 16)
+EXON_INTRON_GENE_COORDS:
+    false
+
+# Include column names as the first line of the exon and intron bed files
+EXON_INTRON_HEADER:
+    false
+
+
+# ---- Software ----------------------------------------------------------------
+
+# Locale used for sorting, the order of the lines in the gene lists depends on
+# the locale
+SORT_LOCALE:
+    "en_US.UTF-8"
+
+# Docker container used to run all steps with --use-singularity. This is the
+# container used for the find-pauses pipeline, v1.3.0 or later is required.
+CONTAINER:
+    "docker://rmsheridan/find-pauses:v1.3.0"
