@@ -2,10 +2,11 @@
 
 # Download the GTF or genome sequence from Ensembl
 #
-# Usage: download_ensembl.sh gtf|fasta URL OUT
+# Usage: download_ensembl.sh gtf|fasta URL OUT [MD5]
 #
 # * The file is checked using the checksums provided by Ensembl (the
-#   CHECKSUMS file in the same directory as the file).
+#   CHECKSUMS file in the same directory as the file), and using MD5 (the md5
+#   checksum of the compressed file) when it is provided.
 # * gtf, the file is decompressed.
 # * fasta, the file is decompressed, chr is added to the name of each
 #   sequence so the names match the names used for the gene lists (1 > chr1,
@@ -17,6 +18,7 @@ set -o pipefail -o nounset -o errexit
 type=$1
 url=$2
 out=$3
+md5=${4:-}
 
 mkdir -p "$(dirname "$out")"
 
@@ -56,6 +58,20 @@ then
     fi
 else
     echo "WARNING: CHECKSUMS could not be downloaded, the download was not checked" >&2
+fi
+
+
+if [[ -n "$md5" ]]
+then
+    observed=$(md5sum "$gz" | cut -d ' ' -f 1)
+
+    if [[ "$observed" != "$md5" ]]
+    then
+        echo "ERROR: the md5 checksum for $file ($observed) does not match $md5" >&2
+        exit 1
+    fi
+
+    echo "md5 ok: $file ($observed)" >&2
 fi
 
 

@@ -13,29 +13,50 @@ SPECIES:
 ENSEMBL_RELEASE:
     96
 
-# Directory to write the gene lists, the lists are written to
-# OUT_DIR/GENOME/base_lists, gene_regions, gene_windows, splicing_lists
-OUT_DIR:
-    "results"
+# Directory to write the reference files, files are written to
+# REF_DIR/genome/GENOME, bowtie2/GENOME, annotation/GENOME, and
+# gene_lists/GENOME (base_lists, gene_regions, gene_windows, splicing_lists)
+REF_DIR:
+    "refs"
 
 
 # ---- Input files -------------------------------------------------------------
-# Files that already exist are used as they are. Files that do not exist are
-# downloaded from Ensembl (ENSEMBL_RELEASE) and written to the path given here.
+# The GTF and genome sequence are downloaded from Ensembl (ENSEMBL_RELEASE) and
+# checked using these md5 checksums of the compressed files. To use files
+# that are already available, provide the paths with GTF and FASTA, files that
+# exist are used as they are.
 
-# Ensembl GTF file (not compressed)
+GTF_MD5:
+    "ad79bffd83ee56e4e5737bc78b79b780"
+
+FASTA_MD5:
+    "6f96eb9fb1643a1cd7d83bcaa15d72aa"
+
+# Ensembl GTF file (not compressed), the default is
+# REF_DIR/annotation/GENOME/Mus_musculus.GENOME.96.gtf
 GTF:
-    "resources/GRCm38/Mus_musculus.GRCm38.96.gtf"
+    ""
 
 # Genome sequence (not compressed) with chr added to the Ensembl sequence
-# names (chr1, chrMT, chrGL456210.1), a fasta index (.fai) must be present in
-# the same directory. The index is used as the chromosome sizes file, set
-# CHROM_SIZES to use a different file.
+# names (chr1, chrMT), a fasta index (.fai) must be present in the same
+# directory. The default is
+# REF_DIR/genome/GENOME/Mus_musculus.GENOME.dna.primary_assembly.UCSC.fa
 FASTA:
-    "resources/GRCm38/Mus_musculus.GRCm38.dna.primary_assembly.UCSC.fa"
+    ""
+
+# Create the bowtie2 index (REF_DIR/bowtie2/GENOME/GENOME)
+BOWTIE2_INDEX:
+    true
 
 
 # ---- Gene start coordinates --------------------------------------------------
+# Adjust the gene start coordinates using READS or TSS_COUNTS. When this is
+# false the annotated gene coordinates are used, READS and TSS_COUNTS are not
+# needed, and the gene list is named genes_annotated instead of
+# genes_adjusted.
+ADJUST_GENE_STARTS:
+    true
+
 # The start of each gene is moved to the transcript start site that has the
 # most reads within 300 bp downstream of the site, when this is greater than
 # the number of reads for the annotated gene start. Provide either READS or
@@ -56,8 +77,8 @@ READS:
 #   only be used with the GTF file and the settings they were created with
 # * the files provided here must not be inside the output directory
 TSS_COUNTS:
-    genes:       "inputs/GRCm38/GRCm38_genes_counts.bed.gz"
-    transcripts: "inputs/GRCm38/GRCm38_transcripts_counts.bed.gz"
+    genes:       "inputs/gene_lists/GRCm38/base_lists/base_gene_files/GRCm38_genes_counts.bed.gz"
+    transcripts: "inputs/gene_lists/GRCm38/base_lists/base_gene_files/GRCm38_transcripts_counts.bed.gz"
 
 
 # ---- Regions and windows -----------------------------------------------------
@@ -75,4 +96,4 @@ WINDOWS:
 # Docker container used to run all steps with --use-singularity. This is the
 # container used for the find-pauses pipeline, v1.3.0 or later is required.
 CONTAINER:
-    "docker://rmsheridan/find-pauses:v1.3.0"
+    "docker://rmsheridan/find-pauses:v1.4.0"

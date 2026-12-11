@@ -1,4 +1,5 @@
-# Snakemake workflow to create the gene lists for one genome
+# Snakemake workflow to create the reference files used by the find-pauses
+# pipeline for one genome: genome sequence, bowtie2 index, GTF, and gene lists
 #
 # Usage, from the directory containing this file:
 #
@@ -31,6 +32,11 @@ def get_config(key, default = None, required = False):
         val = default
 
     return val
+
+
+def as_flag(val):
+    """Convert a config value (true, false, "true", "false") to a bool"""
+    return str(val).strip().lower() in ("true", "yes", "1")
 
 
 def workflow_path(path):
@@ -70,16 +76,24 @@ def read_table(path, ncol):
 GEN     = get_config("GENOME", required = True)
 SPECIES = get_config("SPECIES", required = True)
 RELEASE = get_config("ENSEMBL_RELEASE", required = True)
-OUT     = os.path.join(get_config("OUT_DIR", required = True), GEN)
-GTF     = get_config("GTF", required = True)
-FASTA   = get_config("FASTA", required = True)
+REF_DIR = get_config("REF_DIR", required = True)
+OUT     = os.path.join(REF_DIR, "gene_lists", GEN)
+GTF     = get_config("GTF") or os.path.join(
+    REF_DIR, "annotation", GEN, f"{SPECIES}.{GEN}.{RELEASE}.gtf"
+)
+FASTA   = get_config("FASTA") or os.path.join(
+    REF_DIR, "genome", GEN, f"{SPECIES}.{GEN}.dna.primary_assembly.UCSC.fa"
+)
 SIZES   = get_config("CHROM_SIZES", FASTA + ".fai")
 SRC     = os.path.join(workflow.basedir, "src")
-LOGS    = os.path.join(OUT, "logs")
+LOGS    = os.path.join(REF_DIR, "logs", GEN)
 
-# Reads, or tables with read counts, used to adjust the gene start coordinates
-READS  = get_config("READS", "")
-COUNTS = get_config("TSS_COUNTS", {})
+# Adjust the gene start coordinates using reads, or tables with read counts.
+# When ADJUST_GENE_STARTS is false the annotated gene coordinates are used and
+# READS and TSS_COUNTS are not needed.
+ADJUST = as_flag(get_config("ADJUST_GENE_STARTS", True))
+READS  = get_config("READS", "") if ADJUST else ""
+COUNTS = get_config("TSS_COUNTS", {}) if ADJUST else {}
 
 COUNTS_GENES = COUNTS.get("genes") or ""
 COUNTS_TRNS  = COUNTS.get("transcripts") or ""
@@ -87,11 +101,15 @@ COUNTS_TRNS  = COUNTS.get("transcripts") or ""
 if READS:
     COUNTS_GENES = COUNTS_TRNS = ""
 
-elif not (COUNTS_GENES and COUNTS_TRNS):
+elif ADJUST and not (COUNTS_GENES and COUNTS_TRNS):
     raise WorkflowError(
         "Either READS, or TSS_COUNTS (genes and transcripts), must be "
-        "provided in the config to adjust the gene start coordinates"
+        "provided in the config to adjust the gene start coordinates, or "
+        "ADJUST_GENE_STARTS must be false"
     )
+
+# Name of the gene list used to create all other lists
+GENES_NAME = "genes_adjusted" if ADJUST else "genes_annotated"
 
 # Tables listing the regions and windows to create
 REGIONS_TABLE = workflow_path(get_config("REGIONS", "configs/regions.tsv"))
@@ -117,7 +135,8 @@ def shell_env(**kwargs):
         "gen":         GEN,
         "out_dir":     OUT,
         "src_dir":     SRC,
-        "chrom_sizes": SIZES
+        "chrom_sizes": SIZES,
+        "genes_list":  GENES_NAME
     }
 
     vals.update(kwargs)
@@ -152,10 +171,10 @@ BASE_GENE_FILES = expand(
         "genes_TSSs",   "transcripts_TSSs",
         "genes_counts", "transcripts_counts",
         "genes_join"
-    ]
+    ] if ADJUST else ["genes", "transcripts"]
 )
 
-GENES = out_path("base_lists", "genes_adjusted")
+GENES = out_path("base_lists", GENES_NAME)
 
 # Base lists
 GENES_BED = out_path("base_lists", "4_TSS_pAS")
@@ -226,7 +245,82 @@ SPLICING_FILES = [
 
 # RULES ----
 
+# bowtie2 index, built from the genome sequence with the Ensembl sequence
+# names (1, MT, KI270728.1), chr is added to the names after alignment by
+# the find-pauses pipeline
+BOWTIE2_INDEX = as_flag(get_config("BOWTIE2_INDEX", True))
+BOWTIE2       = os.path.join(REF_DIR, "bowtie2", GEN, GEN)
+BOWTIE2_FILES = [
+    f"{BOWTIE2}.{nm}.bt2" for nm in ["1", "2", "3", "4", "rev.1", "rev.2"]
+] if BOWTIE2_INDEX else []
+
+# md5 checksums for all files in REF_DIR for the genome
+MD5SUMS = os.path.join(REF_DIR, f"{GEN}_md5sums.txt")
+
+
 rule all:
+    input:
+        MD5SUMS
+
+
+# Create md5 checksums for all files created for the genome
+rule md5sums:
+    input:
+        BOWTIE2_FILES,
+        FASTA,
+        FASTA + ".fai",
+        GTF,
+        BASE_GENE_FILES,
+        GENES,
+        BASE_LISTS,
+        list(REGION_FILES.values()),
+        WINDOW_FILES,
+        SPLICING_FILES
+    output:
+        MD5SUMS
+    params:
+        ref_dir = REF_DIR
+    resources:
+        mem_gb = 2
+    shell:
+        """
+        out=$(realpath -m {output})
+        files=$(realpath --relative-to {params.ref_dir} {input} | LC_ALL=C sort)
+
+        cd {params.ref_dir}
+        md5sum $files > "$out"
+        """
+
+
+# Create the bowtie2 index
+rule bowtie2_index:
+    input:
+        FASTA
+    output:
+        BOWTIE2_FILES
+    params:
+        prefix = BOWTIE2
+    threads:
+        16
+    resources:
+        mem_gb = 32
+    log:
+        os.path.join(LOGS, "bowtie2_index.log")
+    shell:
+        """
+        # Remove chr from the sequence names to recreate the Ensembl names
+        tmp_fa=$(mktemp {params.prefix}.XXXXXX.fa)
+        trap 'rm -f "$tmp_fa"' EXIT
+
+        awk -v gen={GEN} '/^>/ {{sub(/^>chr/, ">"); sub(gen ":chr", gen ":")}} {{print}}' {input} \
+            > "$tmp_fa"
+
+        bowtie2-build --threads {threads} -f "$tmp_fa" {params.prefix} > {log} 2>&1
+        """
+
+
+# Create only the gene lists
+rule gene_lists:
     input:
         BASE_GENE_FILES,
         GENES,
@@ -242,7 +336,7 @@ rule gene_starts:
         gtf     = GTF,
         sizes   = SIZES,
         reads   = READS if READS else [],
-        counts  = [COUNTS_GENES, COUNTS_TRNS] if not READS else [],
+        counts  = [COUNTS_GENES, COUNTS_TRNS] if COUNTS_GENES else [],
         scripts = scripts("fix_gene_coords.sh", "create_base_lists.py")
     output:
         BASE_GENE_FILES,
@@ -250,6 +344,7 @@ rule gene_starts:
     params:
         env = shell_env(
             gtf          = GTF,
+            adjust       = str(ADJUST).lower(),
             reads        = READS,
             counts_genes = COUNTS_GENES,
             counts_trns  = COUNTS_TRNS
@@ -364,13 +459,14 @@ if not os.path.exists(GTF):
             url = get_config(
                 "GTF_URL",
                 f"{ENSEMBL_DIR}/gtf/{SPECIES_DIR}/{SPECIES}.{GEN}.{RELEASE}.gtf.gz"
-            )
+            ),
+            md5 = get_config("GTF_MD5", "")
         resources:
             mem_gb = 2
         log:
             os.path.join(LOGS, "download_gtf.log")
         shell:
-            "bash {SRC}/download_ensembl.sh gtf {params.url} {output} > {log} 2>&1"
+            "bash {SRC}/download_ensembl.sh gtf {params.url} {output} {params.md5} > {log} 2>&1"
 
 
 if not os.path.exists(FASTA):
@@ -384,13 +480,14 @@ if not os.path.exists(FASTA):
             url = get_config(
                 "FASTA_URL",
                 f"{ENSEMBL_DIR}/fasta/{SPECIES_DIR}/dna/{SPECIES}.{GEN}.dna.primary_assembly.fa.gz"
-            )
+            ),
+            md5 = get_config("FASTA_MD5", "")
         resources:
             mem_gb = 4
         log:
             os.path.join(LOGS, "download_fasta.log")
         shell:
-            "bash {SRC}/download_ensembl.sh fasta {params.url} {output.fa} > {log} 2>&1"
+            "bash {SRC}/download_ensembl.sh fasta {params.url} {output.fa} {params.md5} > {log} 2>&1"
 
 elif SIZES == FASTA + ".fai" and not os.path.exists(SIZES):
     rule index_fasta:
