@@ -220,7 +220,10 @@ exs_ins_seqs <- exs_ins %>%
   filter(!is.na(seq) | is.na(in_start))
 
 # Create exon bed file
+# * exons are only included for chromosomes that are included in the intron
+#   bed file, and for the mitochondrial chromosome (single exon genes)
 exs <- exs_ins_seqs %>%
+  filter(grepl("^chr([0-9]{1,2}|X|Y|MT)$", chrom)) %>%
   select(-c(in_start, in_end, in_name)) %>%
   rename("name" = ex_name) %>%
   arrange(chrom, start)
