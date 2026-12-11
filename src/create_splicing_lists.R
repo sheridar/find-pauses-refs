@@ -2,7 +2,7 @@ suppressMessages(library(tidyverse, quietly = TRUE))
 library(docopt)
 library(valr)
 
-doc <- "Usage: create_splicing_lists.R [--help] [--fa FASTA] [--sizes SIZES] [--genes GENES] [--pred PRED] [--out OUT] [--prefix PREFIX] [--gene_coords] [--header]
+doc <- "Usage: create_splicing_lists.R [--help] [--fa FASTA] [--sizes SIZES] [--genes GENES] [--pred PRED] [--out OUT] [--prefix PREFIX]
 
 -f --fa FASTA         fasta file containing genome sequence
 -c --sizes SIZES      chromosome sizes file
@@ -10,8 +10,6 @@ doc <- "Usage: create_splicing_lists.R [--help] [--fa FASTA] [--sizes SIZES] [--
 -p --pred PRED        GenePred table containing transcripts
 -o --out OUT          output directory
 -r --prefix PREFIX    output file prefix
---gene_coords         include gene start and end coordinates as columns in the exon and intron bed files
---header              include column names in the exon and intron bed files
 -h --help             display this help message"
 
 opts <- docopt(doc)
@@ -19,21 +17,11 @@ opts <- docopt(doc)
 print(opts)
 
 # Columns to include in the exon and intron bed files
-# * the gene start and end coordinates are only included when --gene_coords
-#   is used
 ex_in_clmns <- c(
   "chrom",      "start",     "end",
   "in_start",   "in_end",    "in_name",
   "ex_name",    "score",     "strand",
-  "symbol",     "gene_id",   "gene_name"
-)
-
-if (opts$gene_coords) {
-  ex_in_clmns <- c(ex_in_clmns, "gene_start", "gene_end")
-}
-
-ex_in_clmns <- c(
-  ex_in_clmns,
+  "symbol",     "gene_id",   "gene_name",
   "transcript", "ex_coords", "in_coords",
   "ex_len",     "in_len",    "biotype"
 )
@@ -318,13 +306,13 @@ ss3_all <- ins_all %>%
 exs %>%
   write_tsv(
     str_c(opts$out, "/", opts$prefix, "_exons.bed.gz"),
-    col_names = opts$header
+    col_names = FALSE
   )
 
 ins %>%
   write_tsv(
     str_c(opts$out, "/", opts$prefix, "_introns.bed.gz"),
-    col_names = opts$header
+    col_names = FALSE
   )
 
 ss5 %>%

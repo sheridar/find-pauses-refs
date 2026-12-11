@@ -43,7 +43,7 @@ FASTA:
 
 # Reads used to count signal at each start site
 # * bed file (can be gzipped) sorted with 'sort -k1,1 -k2,2n' using the locale
-#   SORT_LOCALE, the chromosome names must match the genome sequence
+#   en_US.UTF-8, the chromosome names must match the genome sequence
 # * or a bam file, this is converted to a bed file, chr is added to the
 #   chromosome names when it is not present
 READS:
@@ -59,11 +59,6 @@ TSS_COUNTS:
     genes:       "inputs/GRCm38/GRCm38_genes_counts.bed.gz"
     transcripts: "inputs/GRCm38/GRCm38_transcripts_counts.bed.gz"
 
-# Name for the gene list with adjusted start coordinates, the list is saved as
-# base_lists/GENOME_NAME.bed.gz
-ADJUSTED_GENES_NAME:
-    "genes_fixed"
-
 
 # ---- Regions and windows -----------------------------------------------------
 # Tables listing the gene regions and gene windows to create
@@ -75,32 +70,7 @@ WINDOWS:
     "configs/windows.tsv"
 
 
-# ---- Settings that differ between the human and mouse lists -------------------
-
-# How transcripts that do not have a support level are written in the
-# transcript bed file (base_gene_files/GENOME_transcripts.bed.gz)
-# * "empty", the last column is left empty, the gene bed file
-#   (GENOME_genes.bed.gz) and the transcript TSS regions have 9 columns
-# * "NA", NA is written, the files have 11 columns
-SUPPORT_LEVEL:
-    "NA"
-
-# Include the gene start and end coordinates as columns 10-11 in the exon and
-# intron bed files (these files then have 18 columns instead of 16)
-EXON_INTRON_GENE_COORDS:
-    true
-
-# Include column names as the first line of the exon and intron bed files
-EXON_INTRON_HEADER:
-    true
-
-
 # ---- Software ----------------------------------------------------------------
-
-# Locale used for sorting, the order of the lines in the gene lists depends on
-# the locale
-SORT_LOCALE:
-    "en_US.UTF-8"
 
 # Docker container used to run all steps with --use-singularity. This is the
 # container used for the find-pauses pipeline, v1.3.0 or later is required.

@@ -6,10 +6,6 @@
 #   gtf          Ensembl GTF file
 #   fa           fasta file for the genome, with a fasta index (.fai), the
 #                chromosome names must match the names in the gene lists
-#   gene_coords  'true' to include the gene start and end coordinates as
-#                columns in the exon and intron bed files
-#   header       'true' to include column names in the exon and intron bed
-#                files
 
 source "$src_dir/common.sh"
 
@@ -46,26 +42,13 @@ rm "$tmp"
 
 
 # Create splice site bed files
-r_args=''
-
-if [[ $gene_coords == 'true' ]]
-then
-    r_args="$r_args --gene_coords"
-fi
-
-if [[ $header == 'true' ]]
-then
-    r_args="$r_args --header"
-fi
-
 Rscript "$src_dir/create_splicing_lists.R" \
     --fa "$fa" \
     --sizes "$chrom_sizes" \
     --genes "$genes" \
     --pred "$pred_bed" \
     --out "$splice_dir" \
-    --prefix "$gen" \
-    $r_args
+    --prefix "$gen"
 
 
 # Create windows for region around splice sites

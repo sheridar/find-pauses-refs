@@ -164,7 +164,7 @@ windows, add lines to these tables, the format is described in each table.
 Files are written to `OUT_DIR/GENOME` and all file names start with the genome
 name. All files are tab-delimited bed files with 0-based start coordinates
 and are sorted by chromosome and start position (`sort -k1,1 -k2,2n` using the
-locale `SORT_LOCALE`).
+locale `en_US.UTF-8`, which is the locale used by the find-pauses pipeline).
 
 Gene names have the format `chrom:start-end(strand);gene ID|gene symbol`, e.g.
 `chr1:923927-944581+;ENSG00000187634|SAMD11`. The coordinates in the name are
@@ -175,7 +175,7 @@ the name is the same in every file.
 
 | file | description |
 |---|---|
-| `HCT116_genes` (human), `genes_fixed` (mouse) | all genes with adjusted start coordinates. Columns: chrom, start, end, name, score (`.`), strand, gene ID, gene symbol, biotype |
+| `genes_adjusted` | all genes with adjusted start coordinates. Columns: chrom, start, end, name, score (`.`), strand, gene ID, gene symbol, biotype |
 | `1klong` | protein coding genes that are at least 1 kb long, the same 9 columns |
 | `4_TSS_pAS` | the genes in `1klong`, columns 1-6. This is the list of genes used for all regions and windows |
 | `0ksep`, `1ksep`, `2ksep`, `5ksep` | genes in `4_TSS_pAS` that do not overlap another gene in the list (`0ksep`), or are at least 1, 2, or 5 kb from the closest gene in the list. Genes on both strands are considered, genes that are not in `4_TSS_pAS` are not. A gene that is the only gene in the list on its chromosome or scaffold is not included |
@@ -230,19 +230,6 @@ used when the sequence is not available.
 
 ## Notes
 
-* The human and mouse lists were created at different times with slightly
-  different versions of the scripts, and the files differ in the following
-  ways. The settings that reproduce these differences are included in the
-  config files.
-    * the mouse exon and intron bed files have column names as the first
-      line (`EXON_INTRON_HEADER`).
-    * the mouse exon and intron bed files include the gene start and end
-      coordinates as two additional columns (`EXON_INTRON_GENE_COORDS`).
-    * NA is used for transcripts that do not have a support level in the
-      mouse `base_gene_files`, and the `genes` and `transcripts_TSSs` files
-      have 11 columns instead of 9 (`SUPPORT_LEVEL`).
-    * the gene list with adjusted start coordinates has a different name
-      (`ADJUSTED_GENES_NAME`).
 * The order of the lines in the gene lists depends on the locale that is used
   for sorting. When the lists are used with programs that require sorted
   input (e.g. `bedtools intersect -sorted`), the other files must be sorted
