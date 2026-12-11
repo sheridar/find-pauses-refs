@@ -19,7 +19,7 @@ another genome or annotation.
 
 ## Download the files
 
-The files are available from Zenodo: `<ZENODO DOI>`
+The files are available from Zenodo: https://doi.org/10.5281/zenodo.25107679 (all versions; v1.0.0 is https://doi.org/10.5281/zenodo.25107680)
 
 The record for each genome contains a separate archive for each type of file,
 so only the files that are needed have to be downloaded. All archives extract
