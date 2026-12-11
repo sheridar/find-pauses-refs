@@ -3,14 +3,13 @@
 import sys
 from gtfparse import read_gtf
 
-# Usage: create_base_lists.py GTF FEATURE [NA]
+# Usage: create_base_lists.py GTF FEATURE
 # * FEATURE is the feature to print, 'gene' or 'transcript'
-# * the last column is the transcript support level, this is left empty for
-#   features that do not have one, include NA as the last argument to print
-#   NA instead
+# * the last column is the transcript support level, NA is printed for
+#   features that do not have one
 
 # Need to subtract 1 from start position since gtf start is 1-based
-def fetch_genes(gtf_in, feat, supp_na = ''):
+def fetch_genes(gtf_in, feat):
     gtf = read_gtf(gtf_in)
 
     for i, row in gtf.iterrows():
@@ -27,7 +26,7 @@ def fetch_genes(gtf_in, feat, supp_na = ''):
             supp   = row['transcript_support_level']
 
             if supp == '':
-                supp = supp_na
+                supp = 'NA'
 
             g_name = nm_id + "|" + sym
             g_name = chrom + ":" + start + "-" + end + strand + ";" + g_name
@@ -37,4 +36,4 @@ def fetch_genes(gtf_in, feat, supp_na = ''):
                 (chrom, start, end, g_name, ".", strand, g_id, sym, g_type, t_id, supp)
             )
 
-fetch_genes(*sys.argv[1:4])
+fetch_genes(*sys.argv[1:3])

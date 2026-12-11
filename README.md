@@ -164,7 +164,7 @@ windows, add lines to these tables, the format is described in each table.
 Files are written to `OUT_DIR/GENOME` and all file names start with the genome
 name. All files are tab-delimited bed files with 0-based start coordinates
 and are sorted by chromosome and start position (`sort -k1,1 -k2,2n` using the
-locale `SORT_LOCALE`).
+locale `en_US.UTF-8`, which is the locale used by the find-pauses pipeline).
 
 Gene names have the format `chrom:start-end(strand);gene ID|gene symbol`, e.g.
 `chr1:923927-944581+;ENSG00000187634|SAMD11`. The coordinates in the name are
@@ -175,10 +175,10 @@ the name is the same in every file.
 
 | file | description |
 |---|---|
-| `HCT116_genes` (human), `genes_fixed` (mouse) | all genes with adjusted start coordinates. Columns: chrom, start, end, name, score (`.`), strand, gene ID, gene symbol, biotype |
+| `genes_adjusted` | all genes with adjusted start coordinates. Columns: chrom, start, end, name, score (`.`), strand, gene ID, gene symbol, biotype |
 | `1klong` | protein coding genes that are at least 1 kb long, the same 9 columns |
 | `4_TSS_pAS` | the genes in `1klong`, columns 1-6. This is the list of genes used for all regions and windows |
-| `0ksep`, `1ksep`, `2ksep`, `5ksep` | genes in `4_TSS_pAS` that do not overlap another gene in the list (`0ksep`), or are at least 1, 2, or 5 kb from the closest gene in the list. Genes on both strands are considered, genes that are not in `4_TSS_pAS` are not. A gene that is the only gene in the list on its chromosome or scaffold is not included |
+| `0ksep`, `1ksep`, `2ksep`, `5ksep` | genes in `4_TSS_pAS` that do not overlap another gene in the list (`0ksep`), or are at least 1, 2, or 5 kb from the closest gene in the list. Genes on both strands are considered, genes that are not in `4_TSS_pAS` are not. A gene that is the only gene in the list on its chromosome or scaffold is included |
 | `TSSs`, `pASs` | 1 bp intervals for the first and last base of each gene in `4_TSS_pAS` |
 | `snoRNAs`, `snRNAs`, `miRNAs`, `rRNAs` | genes with these biotypes, columns 1-6 |
 | `base_gene_files` | files used to adjust the gene start coordinates: genes and transcripts from the GTF, the 300 bp regions downstream of each start site (`TSSs`), and the read counts for these regions (`counts`, the last column is the number of reads) |
@@ -213,7 +213,7 @@ regardless of the transcript support level.
 |---|---|
 | `pred.tsv`, `pred.bed` | transcripts in genePred and bed12 format (gtfToGenePred, genePredToBed), the names are `transcript ID;gene ID` |
 | `exons` | one line for each exon of each transcript, with the intron downstream of the exon. Columns: chrom, start, end, exon name, exon number, strand, gene symbol, gene ID, gene name, transcript ID, exon coordinates, intron coordinates, exon length, intron length, biotype, splice site sequence |
-| `introns` | one line for each intron of each transcript, with the exon upstream of the intron. The same columns, with the intron coordinates and name in columns 1-4. Only chromosomes 1-22, X, and Y (1-19, X, and Y for mouse) are included. Introns on scaffolds, 1 bp introns, and introns where the first or last two bases are not A, T, G, or C, are not included, and the exon upstream of these introns is not included in `exons` |
+| `introns` | one line for each intron of each transcript, with the exon upstream of the intron. The same columns, with the intron coordinates and name in columns 1-4. Only chromosomes 1-22, X, and Y (1-19, X, and Y for mouse) are included. Introns on scaffolds, 1 bp introns, and introns where the first or last two bases are not A, T, G, or C, are not included, and the exon upstream of these introns is not included in `exons`. `exons` only includes chromosomes 1-22, X, Y, and MT (1-19, X, Y, and MT for mouse) |
 | `5ss`, `3ss` | 1 bp intervals for the first (5' splice site) and last (3' splice site) base of each intron in `introns` where the intron and the upstream exon are both >50 bp, each site is included once for each gene. Values are separated by semicolons when the site is shared by more than one intron |
 | `5ss_50bp`, `3ss_50bp` | 100 bp regions around each splice site in `5ss` and `3ss` (the 50 bp upstream of the splice site base, the base, and the 49 bp downstream), only for regions that do not overlap the region for another site in the list |
 | `5ss_50bp_1bp`, `3ss_50bp_1bp` | the regions in `5ss_50bp` and `3ss_50bp` divided into 1 bp windows, columns as described for gene windows |
@@ -230,19 +230,6 @@ used when the sequence is not available.
 
 ## Notes
 
-* The human and mouse lists were created at different times with slightly
-  different versions of the scripts, and the files differ in the following
-  ways. The settings that reproduce these differences are included in the
-  config files.
-    * the mouse exon and intron bed files have column names as the first
-      line (`EXON_INTRON_HEADER`).
-    * the mouse exon and intron bed files include the gene start and end
-      coordinates as two additional columns (`EXON_INTRON_GENE_COORDS`).
-    * NA is used for transcripts that do not have a support level in the
-      mouse `base_gene_files`, and the `genes` and `transcripts_TSSs` files
-      have 11 columns instead of 9 (`SUPPORT_LEVEL`).
-    * the gene list with adjusted start coordinates has a different name
-      (`ADJUSTED_GENES_NAME`).
 * The order of the lines in the gene lists depends on the locale that is used
   for sorting. When the lists are used with programs that require sorted
   input (e.g. `bedtools intersect -sorted`), the other files must be sorted

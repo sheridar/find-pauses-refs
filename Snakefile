@@ -66,10 +66,6 @@ def read_table(path, ncol):
     return res
 
 
-def as_flag(val):
-    """Format boolean config values for the shell scripts"""
-    return "true" if val in (True, "true", "True", "TRUE", "yes", 1) else "false"
-
 
 GEN     = get_config("GENOME", required = True)
 SPECIES = get_config("SPECIES", required = True)
@@ -104,13 +100,6 @@ WINDOWS_TABLE = workflow_path(get_config("WINDOWS", "configs/windows.tsv"))
 REGIONS = read_table(REGIONS_TABLE, 4)
 WINDOWS = read_table(WINDOWS_TABLE, 4)
 
-# Other settings
-GENES_NAME    = get_config("ADJUSTED_GENES_NAME", "genes_fixed")
-SUPPORT_LEVEL = get_config("SUPPORT_LEVEL", "NA")
-GENE_COORDS   = as_flag(get_config("EXON_INTRON_GENE_COORDS", False))
-HEADER        = as_flag(get_config("EXON_INTRON_HEADER", False))
-SORT_LOCALE   = get_config("SORT_LOCALE", "en_US.UTF-8")
-
 # Container used to run all rules with --use-singularity
 if get_config("CONTAINER"):
     container: config["CONTAINER"]
@@ -128,9 +117,7 @@ def shell_env(**kwargs):
         "gen":         GEN,
         "out_dir":     OUT,
         "src_dir":     SRC,
-        "chrom_sizes": SIZES,
-        "genes_name":  GENES_NAME,
-        "sort_locale": SORT_LOCALE
+        "chrom_sizes": SIZES
     }
 
     vals.update(kwargs)
@@ -168,7 +155,7 @@ BASE_GENE_FILES = expand(
     ]
 )
 
-GENES = out_path("base_lists", GENES_NAME)
+GENES = out_path("base_lists", "genes_adjusted")
 
 # Base lists
 GENES_BED = out_path("base_lists", "4_TSS_pAS")
@@ -262,11 +249,10 @@ rule gene_starts:
         GENES
     params:
         env = shell_env(
-            gtf           = GTF,
-            support_level = SUPPORT_LEVEL,
-            reads         = READS,
-            counts_genes  = COUNTS_GENES,
-            counts_trns   = COUNTS_TRNS
+            gtf          = GTF,
+            reads        = READS,
+            counts_genes = COUNTS_GENES,
+            counts_trns  = COUNTS_TRNS
         ),
         md5 = digest(*scripts("fix_gene_coords.sh", "create_base_lists.py"))
     threads: 6
@@ -348,12 +334,7 @@ rule splicing_lists:
     output:
         SPLICING_FILES
     params:
-        env = shell_env(
-            gtf         = GTF,
-            fa          = FASTA,
-            gene_coords = GENE_COORDS,
-            header      = HEADER
-        ),
+        env = shell_env(gtf = GTF, fa = FASTA),
         md5 = digest(*scripts("create_splicing_lists.sh", "create_splicing_lists.R"))
     resources:
         mem_gb = 32

@@ -20,8 +20,12 @@ filter_genes() {
 }
 
 
-# Function to run bedtools closest
-# A distance of 0 indicates overlap
+# Function to identify genes that are at least dist bp from the closest other
+# gene in the file
+# * bedtools closest reports each gene itself (distance 0) and the closest
+#   other gene, a distance of 0 for another gene indicates overlap
+# * a gene that is the only gene on its chromosome has no other gene and is
+#   kept
 get_closest() {
     local in_bed=$1
     local dist=$2
@@ -31,8 +35,16 @@ get_closest() {
     ncol=$(zcat -f $in_bed | awk -v FS="\t" 'NR == 1 {print NF}')
 
     bedtools closest -a $in_bed -b $in_bed -k 2 -d \
-        | awk -v dist=$dist '$NF != 0 && $NF >= dist' \
-        | cut -f1-$ncol \
+        | awk -v FS="\t" -v OFS="\t" -v dist=$dist -v n=$ncol '
+            {
+                a = $1; b = $(n + 1)
+                for (i = 2; i <= n; i++) { a = a OFS $i; b = b OFS $(n + i) }
+                if (!(a in other)) other[a] = 0
+                if (a == b) next
+                other[a]++
+                if ($NF != 0 && $NF >= dist) print a
+            }
+            END { for (a in other) if (other[a] == 0) print a }' \
         | sort -k1,1 -k2,2n -k3,3n -k6,6 -u \
         | gzip \
         > $out_bed

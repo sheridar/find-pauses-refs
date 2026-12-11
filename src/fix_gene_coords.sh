@@ -4,8 +4,6 @@
 # * The following variables are set by the Snakefile in addition to the
 #   variables listed in common.sh
 #   gtf            Ensembl GTF file
-#   support_level  how transcripts without a support level are written,
-#                  'empty' or 'NA', see below
 #   reads          bed or bam file with reads used to count TSS signal, leave
 #                  empty to use the count tables instead
 #   counts_genes   table with read counts for gene TSS regions
@@ -29,51 +27,27 @@ echo "python: $(python3 --version 2>&1), $(python3 -c 'import gtfparse, pandas; 
 mkdir -p $base_gene_dir
 
 
-# Columns included in the gene and transcript bed files
+# Create base gene and transcript lists from gtf
 # * create_base_lists.py writes 11 columns, columns 10-11 are the transcript
-#   ID and the transcript support level.
-# * 'empty', the support level is left empty for transcripts that do not have
-#   one. Only columns 1-9 are kept for genes, and only columns 1-9 are used
-#   for the transcript TSS regions, since bedtools will not accept rows that
-#   have an empty last column (Differing number of BED fields encountered).
-# * 'NA', NA is written for transcripts that do not have a support level and
-#   all columns are kept.
-if [[ $support_level == 'NA' ]]
-then
-    py_args='NA'
-
-    trim_columns() { cat; }
-
-elif [[ $support_level == 'empty' ]]
-then
-    py_args=''
-
-    trim_columns() { cut -f 1-9; }
-
-else
-    echo "ERROR: support_level must be 'empty' or 'NA', found '$support_level'" >&2
-    exit 1
-fi
-
-
-# Created base gene and transcript lists from gtf
-# need to subtract 1 from start position since gtf start is 1-based
+#   ID and the transcript support level (NA when there is none). Only columns
+#   1-9 are kept for genes, since genes have no transcript ID or support level.
 gtf_genes=$base_gene_dir/$gen\_genes.bed.gz
 trns=$base_gene_dir/$gen\_transcripts.bed.gz
 
-python3 $src_dir/create_base_lists.py $gtf 'gene' $py_args \
-    | trim_columns \
+python3 $src_dir/create_base_lists.py $gtf 'gene' \
+    | cut -f 1-9 \
     | sort -k1,1 -k2,2n \
     | gzip \
     > $gtf_genes
 
-python3 $src_dir/create_base_lists.py $gtf 'transcript' $py_args \
+python3 $src_dir/create_base_lists.py $gtf 'transcript' \
     | sort -k1,1 -k2,2n \
     | gzip \
     > $trns
 
 
 # Create bed files for 300 bp downstream of TSS for genes and transcripts
+# * columns 1-9 are used for the transcript regions
 g_tss=$base_gene_dir/$gen\_genes_TSSs.bed.gz
 t_tss=$base_gene_dir/$gen\_transcripts_TSSs.bed.gz
 sz=300
@@ -87,7 +61,7 @@ zcat $gtf_genes \
     > $g_tss
 
 zcat $trns \
-    | trim_columns \
+    | cut -f 1-9 \
     | bedtools flank -g $chrom_sizes -i - -l 1 -r 0 -s \
     | bedtools flank -g $chrom_sizes -i - -l 0 -r $sz -s \
     | sort -k1,1 -k2,2n \
